@@ -408,5 +408,143 @@
     "duration_seconds": 1134.0,
     "first_epoch_loss": 16.691663,
     "last_epoch_loss": 12.570563
+  },
+  {
+    "name": "bprmf_ml1m_seed43",
+    "suite": "ablations",
+    "dataset": "MovieLens_1M",
+    "model": "BPRMF",
+    "dev": {
+      "NDCG@10": 0.0416,
+      "RECALL@10": 0.0849,
+      "NDCG@20": 0.0571,
+      "RECALL@20": 0.1469
+    },
+    "test": {
+      "NDCG@10": 0.039,
+      "RECALL@10": 0.079,
+      "NDCG@20": 0.0533,
+      "RECALL@20": 0.1361
+    },
+    "best_epoch": 50,
+    "epochs_recorded": 60,
+    "duration_seconds": 1659.0,
+    "first_epoch_loss": 0.4382,
+    "last_epoch_loss": 0.0993
+  },
+  {
+    "name": "bprmf_ml1m_seed44",
+    "suite": "ablations",
+    "dataset": "MovieLens_1M",
+    "model": "BPRMF",
+    "dev": {
+      "NDCG@10": 0.0415,
+      "RECALL@10": 0.0849,
+      "NDCG@20": 0.0573,
+      "RECALL@20": 0.1478
+    },
+    "test": {
+      "NDCG@10": 0.039,
+      "RECALL@10": 0.0801,
+      "NDCG@20": 0.0532,
+      "RECALL@20": 0.1369
+    },
+    "best_epoch": 59,
+    "epochs_recorded": 60,
+    "duration_seconds": 646.0,
+    "first_epoch_loss": 0.4386,
+    "last_epoch_loss": 0.0995
+  },
+  {
+    "name": "bprmf_grocery_seed43",
+    "suite": "ablations",
+    "dataset": "Grocery_and_Gourmet_Food",
+    "model": "BPRMF",
+    "dev": {
+      "NDCG@10": 0.0283,
+      "RECALL@10": 0.0529,
+      "NDCG@20": 0.036,
+      "RECALL@20": 0.0836
+    },
+    "test": {
+      "NDCG@10": 0.0202,
+      "RECALL@10": 0.0389,
+      "NDCG@20": 0.0255,
+      "RECALL@20": 0.0599
+    },
+    "best_epoch": 34,
+    "epochs_recorded": 45,
+    "duration_seconds": 149.0,
+    "first_epoch_loss": 0.6926,
+    "last_epoch_loss": 0.0488
+  },
+  {
+    "name": "bprmf_grocery_seed44",
+    "suite": "ablations",
+    "dataset": "Grocery_and_Gourmet_Food",
+    "model": "BPRMF",
+    "dev": {
+      "NDCG@10": 0.0281,
+      "RECALL@10": 0.0552,
+      "NDCG@20": 0.0354,
+      "RECALL@20": 0.0843
+    },
+    "test": {
+      "NDCG@10": 0.0196,
+      "RECALL@10": 0.0368,
+      "NDCG@20": 0.0251,
+      "RECALL@20": 0.0586
+    },
+    "best_epoch": 38,
+    "epochs_recorded": 49,
+    "duration_seconds": 162.0,
+    "first_epoch_loss": 0.6927,
+    "last_epoch_loss": 0.0435
+  },
+  {
+    "name": "lightgcn_grocery_seed43",
+    "suite": "ablations",
+    "dataset": "Grocery_and_Gourmet_Food",
+    "model": "LightGCN",
+    "dev": {
+      "NDCG@10": 0.0218,
+      "RECALL@10": 0.0443,
+      "NDCG@20": 0.0295,
+      "RECALL@20": 0.0749
+    },
+    "test": {
+      "NDCG@10": 0.0176,
+      "RECALL@10": 0.0369,
+      "NDCG@20": 0.0236,
+      "RECALL@20": 0.061
+    },
+    "best_epoch": 21,
+    "epochs_recorded": 30,
+    "duration_seconds": 133.0,
+    "first_epoch_loss": 0.5175,
+    "last_epoch_loss": 0.3779
+  },
+  {
+    "name": "lightgcn_grocery_seed44",
+    "suite": "ablations",
+    "dataset": "Grocery_and_Gourmet_Food",
+    "model": "LightGCN",
+    "dev": {
+      "NDCG@10": 0.0228,
+      "RECALL@10": 0.0457,
+      "NDCG@20": 0.03,
+      "RECALL@20": 0.0743
+    },
+    "test": {
+      "NDCG@10": 0.0178,
+      "RECALL@10": 0.0377,
+      "NDCG@20": 0.0233,
+      "RECALL@20": 0.0593
+    },
+    "best_epoch": 26,
+    "epochs_recorded": 35,
+    "duration_seconds": 142.0,
+    "first_epoch_loss": 0.5185,
+    "last_epoch_loss": 0.3793
   }
 ]

@@ -17,3 +17,9 @@ diffrec_ml1m_t5_noise0p001,ablations,MovieLens_1M,DiffRec,32,0.101,0.1727,0.0497
 diffrec_ml1m_t5_noise0p1,ablations,MovieLens_1M,DiffRec,24,0.0934,0.1609,0.0464,0.0632,0.0816,0.1464,0.0414,0.0575,533.0
 diffrec_grocery_t5_noise0p001,ablations,Grocery_and_Gourmet_Food,DiffRec,7,0.0557,0.0823,0.0307,0.0374,0.0362,0.0535,0.0197,0.024,949.0
 diffrec_grocery_t5_noise0p01,ablations,Grocery_and_Gourmet_Food,DiffRec,8,0.0516,0.0816,0.0279,0.0355,0.0359,0.0554,0.019,0.0239,1134.0
+bprmf_ml1m_seed43,ablations,MovieLens_1M,BPRMF,50,0.0849,0.1469,0.0416,0.0571,0.079,0.1361,0.039,0.0533,1659.0
+bprmf_ml1m_seed44,ablations,MovieLens_1M,BPRMF,59,0.0849,0.1478,0.0415,0.0573,0.0801,0.1369,0.039,0.0532,646.0
+bprmf_grocery_seed43,ablations,Grocery_and_Gourmet_Food,BPRMF,34,0.0529,0.0836,0.0283,0.036,0.0389,0.0599,0.0202,0.0255,149.0
+bprmf_grocery_seed44,ablations,Grocery_and_Gourmet_Food,BPRMF,38,0.0552,0.0843,0.0281,0.0354,0.0368,0.0586,0.0196,0.0251,162.0
+lightgcn_grocery_seed43,ablations,Grocery_and_Gourmet_Food,LightGCN,21,0.0443,0.0749,0.0218,0.0295,0.0369,0.061,0.0176,0.0236,133.0
+lightgcn_grocery_seed44,ablations,Grocery_and_Gourmet_Food,LightGCN,26,0.0457,0.0743,0.0228,0.03,0.0377,0.0593,0.0178,0.0233,142.0

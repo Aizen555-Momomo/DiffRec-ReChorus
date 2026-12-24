@@ -32,7 +32,34 @@
 | Grocery | RECALL@20 | 5.29% | 5.45% | 5.20% | 5.31% | 0.13 pp |
 | Grocery | NDCG@20 | 2.40% | 2.42% | 2.29% | 2.37% | 0.07 pp |
 
-## 3. 单因素消融与噪声尺度敏感性（种子 42）
+## 3. 强基线同预算种子复核
+
+BPR-MF 在两个数据集上均补跑种子 43/44；Grocery 的 LightGCN 也补跑至三个种子。
+调参后的 MovieLens-1M LightGCN 单次约 2.6 小时，仍只有一个种子，未用缩短预算的版本冒充重复性证据。
+
+| 数据集 | 模型 | 种子 | R@20 | N@20 |
+|---|---|---:|---:|---:|
+| MovieLens-1M | BPR-MF | 42 | 14.42% | 5.55% |
+| MovieLens-1M | BPR-MF | 43 | 13.61% | 5.33% |
+| MovieLens-1M | BPR-MF | 44 | 13.69% | 5.32% |
+| Grocery | BPR-MF | 42 | 6.01% | 2.58% |
+| Grocery | BPR-MF | 43 | 5.99% | 2.55% |
+| Grocery | BPR-MF | 44 | 5.86% | 2.51% |
+| Grocery | LightGCN | 42 | 5.86% | 2.28% |
+| Grocery | LightGCN | 43 | 6.10% | 2.36% |
+| Grocery | LightGCN | 44 | 5.93% | 2.33% |
+
+完整三种子组的均值、样本标准差，以及相对 DiffRec 的同种子差值（DiffRec 减基线；正数表示 DiffRec 更高）：
+
+| 数据集 | 对照 | R@20 均值±标准差 | N@20 均值±标准差 | ΔR@20/pp | 名义 p(R) | ΔN@20/pp | 名义 p(N) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| MovieLens-1M | BPR-MF | 13.91% ± 0.45 pp | 5.40% ± 0.13 pp | +1.36 | 0.04571 | +0.62 | 0.01724 |
+| Grocery | BPR-MF | 5.95% ± 0.08 pp | 2.55% ± 0.04 pp | -0.64 | 0.006767 | -0.18 | 0.02103 |
+| Grocery | LightGCN | 5.96% ± 0.12 pp | 2.32% ± 0.04 pp | -0.65 | 0.005011 | +0.05 | 0.4226 |
+
+注：表中 p 值为未做多重比较校正的双侧配对 t 检验（n=3、df=2），只作探索性描述，不能据此宣布显著；MovieLens-1M LightGCN 未完成三种子，故不列入配对检验。
+
+## 4. 单因素消融与噪声尺度敏感性（种子 42）
 
 每个变体只改变主配置的一个因素；`reweight=0` 关闭信噪比重加权，仍保留 x₀ 预测与损失重要性采样；
 噪声行只改变 `noise_scale`。差值相对同数据集主结果，正数表示优于主配置。
@@ -48,15 +75,15 @@
 | Grocery | noise_scale=0.001 | 7 | 5.35% | 2.40% | +0.06 | +0.00 |
 | Grocery | noise_scale=0.01 | 8 | 5.54% | 2.39% | +0.25 | -0.01 |
 
-## 4. 怎样读这些数字
+## 5. 怎样读这些数字
 
-- 单种子比较只能回答“在这个固定划分与初始化下谁更好”；三种子行给出 DiffRec 自身的经验波动，
-  但对照基线每个数据集仍只运行种子 42，不能据此宣称统计显著。
+- 三种子表同时给出 DiffRec 与三组可承受基线的经验波动。MovieLens-1M 上 DiffRec 的重复均值高于 BPR-MF；Grocery 上 BPR-MF 的 Recall/NDCG 均值及 LightGCN 的 Recall 均值反超；LightGCN 的 NDCG 均值差缩小为 +0.05 pp，名义 p=0.423，差异不稳。
+- MovieLens-1M 的调参 LightGCN 仍只运行一次；各配对检验仅 n=3、未校正且功效很低，不能据此宣布统计显著。但复核结果已足以否定“DiffRec 在 Grocery 全面占优”，报告与 README 据此修订。
 - 消融是单因素、单种子的因果方向检查，不等价于多种子显著性检验或完整超参数网格。
 - `robustness.json` 保留全部种子原始值与差值；报告 DOCX/PDF、`summary.json`、CSV 和本文件由同一批
   日志生成，若手改过报告需重新运行报告脚本而非直接改表格。
 
-## 5. 复算
+## 6. 复算
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\run_experiments.py --suite ablations

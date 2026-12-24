@@ -1,0 +1,93 @@
+INFO:root:Namespace(model_name='BPRMF', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-24 21:27:07 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 12                  
+ emb_size           | 64                  
+ epoch              | 80                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-06               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ random_seed        | 43                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "Grocery_and_Gourmet_Food" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 14681, "# item": 8713, "# entry": 151254
+INFO:root:Save corpus to ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+INFO:root:#params: 1497344
+INFO:root:BPRMF(
+  (u_embeddings): Embedding(14682, 64)
+  (i_embeddings): Embedding(8714, 64)
+)
+INFO:root:Test Before Training: (NDCG@10:0.0003,RECALL@10:0.0007,NDCG@20:0.0006,RECALL@20:0.0019)
+INFO:root:Optimizer: Adam
+INFO:root:Epoch 1     loss=0.6926 [2.8 s]	dev=(NDCG@20:0.0097,RECALL@20:0.0231) [2.2 s] *
+INFO:root:Epoch 2     loss=0.6522 [1.0 s]	dev=(NDCG@20:0.0116,RECALL@20:0.0268) [2.1 s] *
+INFO:root:Epoch 3     loss=0.5439 [1.0 s]	dev=(NDCG@20:0.0121,RECALL@20:0.0291) [2.0 s] *
+INFO:root:Epoch 4     loss=0.4810 [1.0 s]	dev=(NDCG@20:0.0147,RECALL@20:0.0357) [2.0 s] *
+INFO:root:Epoch 5     loss=0.4450 [1.0 s]	dev=(NDCG@20:0.0179,RECALL@20:0.0430) [2.0 s] *
+INFO:root:Epoch 6     loss=0.4175 [1.2 s]	dev=(NDCG@20:0.0211,RECALL@20:0.0506) [2.1 s] *
+INFO:root:Epoch 7     loss=0.3903 [1.1 s]	dev=(NDCG@20:0.0232,RECALL@20:0.0554) [2.0 s] *
+INFO:root:Epoch 8     loss=0.3651 [1.2 s]	dev=(NDCG@20:0.0238,RECALL@20:0.0575) [1.9 s] *
+INFO:root:Epoch 9     loss=0.3424 [1.0 s]	dev=(NDCG@20:0.0257,RECALL@20:0.0623) [1.8 s] *
+INFO:root:Epoch 10    loss=0.3196 [1.0 s]	dev=(NDCG@20:0.0262,RECALL@20:0.0638) [1.9 s] *
+INFO:root:Epoch 11    loss=0.3008 [1.1 s]	dev=(NDCG@20:0.0273,RECALL@20:0.0664) [1.9 s] *
+INFO:root:Epoch 12    loss=0.2798 [1.0 s]	dev=(NDCG@20:0.0280,RECALL@20:0.0680) [1.9 s] *
+INFO:root:Epoch 13    loss=0.2602 [1.0 s]	dev=(NDCG@20:0.0291,RECALL@20:0.0697) [1.9 s] *
+INFO:root:Epoch 14    loss=0.2430 [1.0 s]	dev=(NDCG@20:0.0298,RECALL@20:0.0717) [1.9 s] *
+INFO:root:Epoch 15    loss=0.2261 [1.1 s]	dev=(NDCG@20:0.0306,RECALL@20:0.0731) [2.0 s] *
+INFO:root:Epoch 16    loss=0.2112 [1.1 s]	dev=(NDCG@20:0.0310,RECALL@20:0.0752) [2.1 s] *
+INFO:root:Epoch 17    loss=0.1973 [1.1 s]	dev=(NDCG@20:0.0313,RECALL@20:0.0744) [2.0 s]
+INFO:root:Epoch 18    loss=0.1823 [1.1 s]	dev=(NDCG@20:0.0321,RECALL@20:0.0774) [1.9 s] *
+INFO:root:Epoch 19    loss=0.1719 [1.0 s]	dev=(NDCG@20:0.0321,RECALL@20:0.0774) [1.9 s] *
+INFO:root:Epoch 20    loss=0.1595 [1.1 s]	dev=(NDCG@20:0.0330,RECALL@20:0.0781) [1.9 s] *
+INFO:root:Epoch 21    loss=0.1495 [1.1 s]	dev=(NDCG@20:0.0333,RECALL@20:0.0799) [1.9 s] *
+INFO:root:Epoch 22    loss=0.1404 [1.0 s]	dev=(NDCG@20:0.0338,RECALL@20:0.0800) [1.9 s] *
+INFO:root:Epoch 23    loss=0.1323 [1.1 s]	dev=(NDCG@20:0.0333,RECALL@20:0.0792) [1.9 s]
+INFO:root:Epoch 24    loss=0.1235 [1.1 s]	dev=(NDCG@20:0.0340,RECALL@20:0.0806) [1.9 s] *
+INFO:root:Epoch 25    loss=0.1164 [1.0 s]	dev=(NDCG@20:0.0345,RECALL@20:0.0812) [2.0 s] *
+INFO:root:Epoch 26    loss=0.1095 [1.1 s]	dev=(NDCG@20:0.0343,RECALL@20:0.0803) [2.0 s]
+INFO:root:Epoch 27    loss=0.1043 [1.1 s]	dev=(NDCG@20:0.0341,RECALL@20:0.0800) [2.0 s]
+INFO:root:Epoch 28    loss=0.0978 [1.1 s]	dev=(NDCG@20:0.0346,RECALL@20:0.0807) [2.0 s]
+INFO:root:Epoch 29    loss=0.0936 [1.1 s]	dev=(NDCG@20:0.0349,RECALL@20:0.0815) [1.9 s] *
+INFO:root:Epoch 30    loss=0.0877 [1.1 s]	dev=(NDCG@20:0.0348,RECALL@20:0.0809) [2.0 s]
+INFO:root:Epoch 31    loss=0.0848 [1.1 s]	dev=(NDCG@20:0.0354,RECALL@20:0.0812) [1.9 s]
+INFO:root:Epoch 32    loss=0.0802 [1.0 s]	dev=(NDCG@20:0.0355,RECALL@20:0.0822) [1.9 s] *
+INFO:root:Epoch 33    loss=0.0751 [1.0 s]	dev=(NDCG@20:0.0358,RECALL@20:0.0826) [1.9 s] *
+INFO:root:Epoch 34    loss=0.0727 [1.0 s]	dev=(NDCG@20:0.0360,RECALL@20:0.0836) [1.9 s] *
+INFO:root:Epoch 35    loss=0.0707 [1.1 s]	dev=(NDCG@20:0.0357,RECALL@20:0.0819) [2.0 s]
+INFO:root:Epoch 36    loss=0.0663 [1.2 s]	dev=(NDCG@20:0.0357,RECALL@20:0.0818) [2.0 s]
+INFO:root:Epoch 37    loss=0.0645 [1.2 s]	dev=(NDCG@20:0.0357,RECALL@20:0.0816) [2.0 s]
+INFO:root:Epoch 38    loss=0.0618 [1.1 s]	dev=(NDCG@20:0.0362,RECALL@20:0.0821) [1.9 s]
+INFO:root:Epoch 39    loss=0.0594 [1.0 s]	dev=(NDCG@20:0.0361,RECALL@20:0.0817) [1.9 s]
+INFO:root:Epoch 40    loss=0.0579 [1.1 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0821) [1.9 s]
+INFO:root:Epoch 41    loss=0.0552 [1.1 s]	dev=(NDCG@20:0.0364,RECALL@20:0.0828) [1.9 s]
+INFO:root:Epoch 42    loss=0.0538 [1.0 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0831) [1.9 s]
+INFO:root:Epoch 43    loss=0.0522 [1.0 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0830) [1.9 s]
+INFO:root:Epoch 44    loss=0.0500 [1.0 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0828) [1.9 s]
+INFO:root:Epoch 45    loss=0.0488 [1.0 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0832) [2.0 s]
+INFO:root:Early stop at 45 based on dev result.
+INFO:root:
+Best Iter(dev)=   34	 dev=(NDCG@20:0.0360,RECALL@20:0.0836) [137.9 s] 
+INFO:root:Load model from ../results/checkpoints/bprmf_grocery_seed43.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0283,RECALL@10:0.0529,NDCG@20:0.0360,RECALL@20:0.0836)
+INFO:root:
+Test After Training: (NDCG@10:0.0202,RECALL@10:0.0389,NDCG@20:0.0255,RECALL@20:0.0599)
+INFO:root:
+--------------------------------------------- END: 2026-12-24 21:29:36 ---------------------------------------------

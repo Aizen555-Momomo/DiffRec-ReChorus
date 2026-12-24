@@ -19,8 +19,10 @@
 
 本次复现以 **DiffRec** 为对象，不包含论文中 L-DiffRec / T-DiffRec 等变体；主要设定为
 `steps=5, mean_type=x0, noise_schedule=linear-var, reweight=True, sampling_steps=0, sampling_noise=False`。
-正式实验除主种子 42 外，对两份数据各补种子 43/44，并作单因素重加权与噪声尺度消融；
-登记在 `results/configs.json` 的 `ablations` 套件中。“数值等价”仅指固定随机种子后的高斯扩散/
+正式实验除主种子 42 外，对 DiffRec 在两份数据上各补种子 43/44，并对 BPR-MF（两数据集）及
+Grocery LightGCN 补种子 43/44，作单因素重加权与噪声尺度消融；相关配置登记在
+`results/configs.json` 的 `ablations` 套件中；MovieLens-1M 调参 LightGCN 单次约 2.6 小时，仍只保留一种子。
+“数值等价”仅指固定随机种子后的高斯扩散/
 训练损失张量，不是论文报告指标或端到端训练曲线的等同。完整协议、公式与限制见
 [作业报告](作业报告_DiffRec复现.docx)，升级后的结果见 [复现结果](RESULTS.md)。
 
@@ -34,7 +36,7 @@
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 运行全部18个已登记实验（串行，避免全排序评测同时占用内存；耗时较长）
+# 运行全部24个已登记实验（串行，避免全排序评测同时占用内存；耗时较长）
 .\.venv\Scripts\python.exe scripts\run_experiments.py --suite all
 
 # 只运行某一个实验；可逗号分隔多个名称
@@ -46,7 +48,7 @@ python -m venv .venv
 # 从（可追加的）日志读取每个实验最后一段正式运行，生成 results.csv / summary.json
 .\.venv\Scripts\python.exe scripts\summarize_results.py
 
-# 汇总三种子的均值/样本标准差与消融差值，生成 results/robustness.json
+# 汇总多种子的均值/样本标准差、消融差值与完整基线组的探索性配对 t 检验，生成 results/robustness.json
 .\.venv\Scripts\python.exe scripts\analyze_robustness.py
 
 # 重新生成全部曲线与稳健性图（先完成上面的汇总）
@@ -89,8 +91,9 @@ MovieLens-1M 为 6040 用户、3707 物品、988129 条训练交互；Grocery �
    这是本作业跨模型的统一协议，与论文或原仓库的采样评测及原始预处理并不逐项一致，故不能把
    表中的差异直接解释为论文指标的精确复刻。
 3. 报告 Recall@K、NDCG@K（K=10,20），表格主列为测试 Recall@20 / NDCG@20。
-4. 主表和基线对照为随机种子 42；DiffRec 另运行种子 43/44 并报告均值与样本标准差。使用验证集
-   主指标早停并选择最优 checkpoint；正式日志输出最佳 epoch 后的 test 指标。POP 不训练。
+4. 主表为随机种子 42；DiffRec、BPR-MF（两数据集）与 Grocery LightGCN 另运行种子 43/44，并报告
+   均值与样本标准差；MovieLens-1M 调参 LightGCN 仍为单个种子。使用验证集主指标早停并选择最优
+   checkpoint；正式日志输出最佳 epoch 后的 test 指标。POP 不训练。
 
 正式汇总在 `results/results.csv`、`results/summary.json`，稳健性与消融聚合在
 `results/robustness.json`，曲线在 `results/curves.json`。可读的结果表与解读见 [RESULTS.md](RESULTS.md)。
@@ -121,12 +124,15 @@ CSV 重新训练。交付包中仍包含两份实际数据集的 train/dev/test 
 | Grocery & Gourmet Food | LightGCN | 3.73 | 5.86 | 1.75 | 2.28 | 15 |
 | Grocery & Gourmet Food | MostPop | 0.76 | 1.39 | 0.39 | 0.55 | — |
 
-在较稠密的 MovieLens-1M 主种子下，DiffRec 四项指标均为最高。更强的 LightGCN 配置将验证集
-RECALL@20 从 0.0733 提高到 0.1545，但测试 Recall@20 仍低于 DiffRec；该配置仅根据验证集选择，
-记录保留于 `results/logs/lightgcn_ml1m.log`。在更稀疏的 Grocery 上，BPR-MF 四项最高，
+在较稠密的 MovieLens-1M 主种子下，DiffRec 四项指标均为最高。更强的 LightGCN 配置仅依验证集
+将验证 Recall@20 从 0.0733 提高到 0.1545，测试 Recall@20 仍低于 DiffRec；该配置只运行一个种子，
+记录保留于 `results/logs/lightgcn_ml1m.log`。在更稀疏的 Grocery 主种子下，BPR-MF 四项最高，
 DiffRec 的 Recall@20 低于 BPR-MF 与 LightGCN，NDCG@20 高于 LightGCN。
-因此结果支持“DiffRec 在这两个数据集和当前预算下有竞争力”，不支持“扩散模型普遍优于判别模型”。
-这些数值不是原论文表格的逐项复制，限制见报告第 5 节。
+
+**三种子复核限定了上述结论。** MovieLens-1M 上 DiffRec 的 R@20/N@20 重复均值高于 BPR-MF；
+但 Grocery 上 BPR-MF 的 R@20/N@20 均值及 LightGCN 的 R@20 均值均反超 DiffRec，LightGCN 的
+NDCG@20 均值则略低、差异不稳。因此结果不支持“扩散模型普遍优于判别模型”，也不能称 DiffRec
+在稀疏集上有稳定优势。这些数值不是原论文表格的逐项复制，限制见报告第 4、5 节。
 
 ### 4.1 重复性与单因素消融
 
@@ -136,6 +142,16 @@ DiffRec 的 Recall@20 低于 BPR-MF 与 LightGCN，NDCG@20 高于 LightGCN。
 |---|---:|---:|
 | MovieLens-1M | 15.26 ± 0.35 pp | 6.02 ± 0.02 pp |
 | Grocery & Gourmet Food | 5.31 ± 0.13 pp | 2.37 ± 0.07 pp |
+
+强基线也按同预算补至种子 42/43/44（MovieLens-1M 调参 LightGCN 单次约 2.6 小时，仍只有一种子）。
+下表为测试均值±样本标准差；Δ=DiffRec−对照（正数表示 DiffRec 更高），名义 p 为未校正双侧配对 t
+检验（n=3、df=2），只作探索，不能据此宣布显著。逐种子分数与计算说明见 [RESULTS.md](RESULTS.md) 第 3 节。
+
+| 数据集 | 对照 | R@20 | N@20 | ΔR@20/pp | p(R) | ΔN@20/pp | p(N) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| MovieLens-1M | BPR-MF | 13.91% ± 0.45 pp | 5.40% ± 0.13 pp | +1.36 | 0.04571 | +0.62 | 0.01724 |
+| Grocery & Gourmet Food | BPR-MF | 5.95% ± 0.08 pp | 2.55% ± 0.04 pp | −0.64 | 0.00677 | −0.18 | 0.02103 |
+| Grocery & Gourmet Food | LightGCN | 5.96% ± 0.12 pp | 2.32% ± 0.04 pp | −0.65 | 0.00501 | +0.05 | 0.4226 |
 
 下表是种子 42 的单因素消融，差值相对同数据集主配置（正数表示优于主配置）：
 
@@ -152,8 +168,10 @@ DiffRec 的 Recall@20 低于 BPR-MF 与 LightGCN，NDCG@20 高于 LightGCN。
 
 重加权在固定种子/预算下没有可测收益；MovieLens-1M 的噪声尺度呈非单调关系，0.001 的
 弱噪声最好，增大到 0.1 会明显降分，而 Grocery 在两个较小尺度上 Recall@20 略增。
-这些是**单种子单因素**检查，不据此事后替换主配置，也不宣称统计显著；基线仅运行主种子，
-三种子只覆盖 DiffRec。证据边界和后续实验见报告第 5 节。
+这些是**单种子单因素**检查，不据此事后替换主配置，也不宣称统计显著。基线复核表明，MovieLens-1M
+上 DiffRec 的重复均值高于 BPR-MF，但 Grocery 上 BPR-MF 两项指标及 LightGCN 的 Recall 均值反超；
+因此不再保留“稀疏集全面占优”的表述。三对配对样本只提供探索性名义 p，不能替代足够重复或校正后的
+显著性检验；证据边界见报告第 4、5 节。
 
 ## 5. 目录
 

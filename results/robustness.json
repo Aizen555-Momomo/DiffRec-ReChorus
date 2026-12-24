@@ -103,6 +103,349 @@
       ]
     }
   },
+  "baselines": {
+    "ml1m": {
+      "bprmf": {
+        "complete": true,
+        "present": [
+          "bprmf_ml1m",
+          "bprmf_ml1m_seed43",
+          "bprmf_ml1m_seed44"
+        ],
+        "seed42_run": "bprmf_ml1m",
+        "metrics": {
+          "RECALL@10": {
+            "mean": 0.07913333333333333,
+            "std": 0.0009073771725877515,
+            "values": [
+              0.0783,
+              0.079,
+              0.0801
+            ]
+          },
+          "RECALL@20": {
+            "mean": 0.13906666666666667,
+            "std": 0.004463556130859488,
+            "values": [
+              0.1442,
+              0.1361,
+              0.1369
+            ]
+          },
+          "NDCG@10": {
+            "mean": 0.039,
+            "std": 0.0,
+            "values": [
+              0.039,
+              0.039,
+              0.039
+            ]
+          },
+          "NDCG@20": {
+            "mean": 0.054,
+            "std": 0.0013000000000000012,
+            "values": [
+              0.0555,
+              0.0533,
+              0.0532
+            ]
+          }
+        },
+        "duration_seconds": [
+          828.0,
+          1659.0,
+          646.0
+        ],
+        "paired_vs_diffrec": {
+          "RECALL@10": {
+            "n": 3,
+            "differences": [
+              0.0116,
+              0.0102,
+              0.008599999999999997
+            ],
+            "mean_difference": 0.010133333333333333,
+            "mean_difference_pp": 1.0133333333333332,
+            "sd_difference_pp": 0.15011106998930285,
+            "method": "two-sided paired t-test",
+            "t": 11.692307692307681,
+            "p_two_sided": 0.007235458413657553
+          },
+          "RECALL@20": {
+            "n": 3,
+            "differences": [
+              0.009399999999999992,
+              0.0194,
+              0.011899999999999994
+            ],
+            "mean_difference": 0.013566666666666663,
+            "mean_difference_pp": 1.3566666666666662,
+            "sd_difference_pp": 0.5204164998665336,
+            "method": "two-sided paired t-test",
+            "t": 4.51525959727336,
+            "p_two_sided": 0.04571245971845006
+          },
+          "NDCG@10": {
+            "n": 3,
+            "differences": [
+              0.0051,
+              0.0046,
+              0.0063
+            ],
+            "mean_difference": 0.005333333333333333,
+            "mean_difference_pp": 0.5333333333333333,
+            "sd_difference_pp": 0.08736894948054105,
+            "method": "two-sided paired t-test",
+            "t": 10.573097607281436,
+            "p_two_sided": 0.008827046485969428
+          },
+          "NDCG@20": {
+            "n": 3,
+            "differences": [
+              0.0046,
+              0.0068000000000000005,
+              0.007300000000000001
+            ],
+            "mean_difference": 0.006233333333333334,
+            "mean_difference_pp": 0.6233333333333334,
+            "sd_difference_pp": 0.14364307617610167,
+            "method": "two-sided paired t-test",
+            "t": 7.516164594393615,
+            "p_two_sided": 0.017244833776053396
+          }
+        }
+      },
+      "lightgcn": {
+        "complete": false,
+        "present": [
+          "lightgcn_ml1m"
+        ],
+        "seed42_run": "lightgcn_ml1m"
+      }
+    },
+    "grocery": {
+      "bprmf": {
+        "complete": true,
+        "present": [
+          "bprmf_grocery",
+          "bprmf_grocery_seed43",
+          "bprmf_grocery_seed44"
+        ],
+        "seed42_run": "bprmf_grocery",
+        "metrics": {
+          "RECALL@10": {
+            "mean": 0.0378,
+            "std": 0.0010535653752852727,
+            "values": [
+              0.0377,
+              0.0389,
+              0.0368
+            ]
+          },
+          "RECALL@20": {
+            "mean": 0.059533333333333334,
+            "std": 0.0008144527815247088,
+            "values": [
+              0.0601,
+              0.0599,
+              0.0586
+            ]
+          },
+          "NDCG@10": {
+            "mean": 0.02,
+            "std": 0.00034641016151377535,
+            "values": [
+              0.0202,
+              0.0202,
+              0.0196
+            ]
+          },
+          "NDCG@20": {
+            "mean": 0.025466666666666665,
+            "std": 0.00035118845842842413,
+            "values": [
+              0.0258,
+              0.0255,
+              0.0251
+            ]
+          }
+        },
+        "duration_seconds": [
+          212.0,
+          149.0,
+          162.0
+        ],
+        "paired_vs_diffrec": {
+          "RECALL@10": {
+            "n": 3,
+            "differences": [
+              -0.0022999999999999965,
+              -0.0022999999999999965,
+              -0.0020999999999999977
+            ],
+            "mean_difference": -0.0022333333333333302,
+            "mean_difference_pp": -0.22333333333333302,
+            "sd_difference_pp": 0.011547005383792445,
+            "method": "two-sided paired t-test",
+            "t": -33.500000000000156,
+            "p_two_sided": 0.0008898778180723003
+          },
+          "RECALL@20": {
+            "n": 3,
+            "differences": [
+              -0.007199999999999998,
+              -0.005400000000000002,
+              -0.006600000000000002
+            ],
+            "mean_difference": -0.0064,
+            "mean_difference_pp": -0.64,
+            "sd_difference_pp": 0.09165151389911662,
+            "method": "two-sided paired t-test",
+            "t": -12.094863136295295,
+            "p_two_sided": 0.006766631609278607
+          },
+          "NDCG@10": {
+            "n": 3,
+            "differences": [
+              -0.0005999999999999998,
+              -0.0005000000000000004,
+              -0.0011000000000000003
+            ],
+            "mean_difference": -0.0007333333333333336,
+            "mean_difference_pp": -0.07333333333333336,
+            "sd_difference_pp": 0.03214550253664319,
+            "method": "two-sided paired t-test",
+            "t": -3.9513166445890486,
+            "p_two_sided": 0.05848691647599156
+          },
+          "NDCG@20": {
+            "n": 3,
+            "differences": [
+              -0.0017999999999999995,
+              -0.001299999999999999,
+              -0.0022000000000000006
+            ],
+            "mean_difference": -0.0017666666666666664,
+            "mean_difference_pp": -0.17666666666666664,
+            "sd_difference_pp": 0.04509249752822902,
+            "method": "two-sided paired t-test",
+            "t": -6.785954636443473,
+            "p_two_sided": 0.021033207461104576
+          }
+        }
+      },
+      "lightgcn": {
+        "complete": true,
+        "present": [
+          "lightgcn_grocery",
+          "lightgcn_grocery_seed43",
+          "lightgcn_grocery_seed44"
+        ],
+        "seed42_run": "lightgcn_grocery",
+        "metrics": {
+          "RECALL@10": {
+            "mean": 0.0373,
+            "std": 0.0003999999999999976,
+            "values": [
+              0.0373,
+              0.0369,
+              0.0377
+            ]
+          },
+          "RECALL@20": {
+            "mean": 0.05963333333333333,
+            "std": 0.001234233905438241,
+            "values": [
+              0.0586,
+              0.061,
+              0.0593
+            ]
+          },
+          "NDCG@10": {
+            "mean": 0.017633333333333334,
+            "std": 0.00015275252316519373,
+            "values": [
+              0.0175,
+              0.0176,
+              0.0178
+            ]
+          },
+          "NDCG@20": {
+            "mean": 0.023233333333333335,
+            "std": 0.00040414518843273747,
+            "values": [
+              0.0228,
+              0.0236,
+              0.0233
+            ]
+          }
+        },
+        "duration_seconds": [
+          107.0,
+          133.0,
+          142.0
+        ],
+        "paired_vs_diffrec": {
+          "RECALL@10": {
+            "n": 3,
+            "differences": [
+              -0.001899999999999999,
+              -0.00030000000000000165,
+              -0.0029999999999999957
+            ],
+            "mean_difference": -0.0017333333333333322,
+            "mean_difference_pp": -0.17333333333333323,
+            "sd_difference_pp": 0.13576941236277504,
+            "method": "two-sided paired t-test",
+            "t": -2.2112649289253272,
+            "p_two_sided": 0.15755636028916478
+          },
+          "RECALL@20": {
+            "n": 3,
+            "differences": [
+              -0.005699999999999997,
+              -0.006499999999999999,
+              -0.007300000000000001
+            ],
+            "mean_difference": -0.006499999999999999,
+            "mean_difference_pp": -0.6499999999999999,
+            "sd_difference_pp": 0.08000000000000021,
+            "method": "two-sided paired t-test",
+            "t": -14.072912811497087,
+            "p_two_sided": 0.005011385391364264
+          },
+          "NDCG@10": {
+            "n": 3,
+            "differences": [
+              0.0020999999999999977,
+              0.0020999999999999977,
+              0.0006999999999999992
+            ],
+            "mean_difference": 0.0016333333333333315,
+            "mean_difference_pp": 0.16333333333333314,
+            "sd_difference_pp": 0.08082903768654752,
+            "method": "two-sided paired t-test",
+            "t": 3.4999999999999996,
+            "p_two_sided": 0.07282735005446936
+          },
+          "NDCG@20": {
+            "n": 3,
+            "differences": [
+              0.0011999999999999997,
+              0.0005999999999999998,
+              -0.00040000000000000105
+            ],
+            "mean_difference": 0.0004666666666666662,
+            "mean_difference_pp": 0.04666666666666662,
+            "sd_difference_pp": 0.08082903768654764,
+            "method": "two-sided paired t-test",
+            "t": 0.9999999999999984,
+            "p_two_sided": 0.4226497308103748
+          }
+        }
+      }
+    }
+  },
   "ablations": {
     "ml1m": {
       "main": "diffrec_ml1m_t5",
@@ -235,5 +578,6 @@
       ]
     }
   },
-  "units": "metrics stored in [0,1]; deltas in percentage points"
+  "units": "metrics stored in [0,1]; deltas in percentage points",
+  "paired_test_note": "Nominal two-sided paired t-tests, n=3 seeds, df=2, not multiplicity-adjusted; exploratory only."
 }
