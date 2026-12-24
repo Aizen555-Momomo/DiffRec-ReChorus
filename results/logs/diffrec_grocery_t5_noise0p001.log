@@ -1,0 +1,100 @@
+INFO:root:Namespace(model_name='DiffRec', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-24 19:03:28 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 512                 
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ diff_dropout       | 0.5                 
+ diff_norm          | 0                   
+ dims               | [200,600]           
+ dropout            | 0                   
+ early_stop         | 8                   
+ emb_size           | 10                  
+ epoch              | 30                  
+ eval_batch_size    | 512                 
+ eval_every         | 2                   
+ gpu                | 0                   
+ l2                 | 0                   
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ mean_type          | x0                  
+ noise_max          | 0.005               
+ noise_min          | 0.0005              
+ noise_scale        | 0.001               
+ noise_schedule     | linear-var          
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | AdamW               
+ random_seed        | 42                  
+ reweight           | 1                   
+ sampling_noise     | 0                   
+ sampling_steps     | 0                   
+ save_final_results | 0                   
+ steps              | 5                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "Grocery_and_Gourmet_Food" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 14681, "# item": 8713, "# entry": 151254
+INFO:root:Save corpus to ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+INFO:root:#params: 10713024
+INFO:root:DiffRec(
+  (diffusion): GaussianDiffusion()
+  (denoiser): DNN(
+    (emb_layer): Linear(in_features=10, out_features=10, bias=True)
+    (in_layers): ModuleList(
+      (0): Linear(in_features=8724, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=200, bias=True)
+    )
+    (out_layers): ModuleList(
+      (0): Linear(in_features=200, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=8714, bias=True)
+    )
+    (drop): Dropout(p=0.5, inplace=False)
+  )
+)
+INFO:root:Test Before Training: (NDCG@10:0.0009,RECALL@10:0.0017,NDCG@20:0.0012,RECALL@20:0.0030)
+INFO:root:Optimizer: AdamW
+INFO:root:Epoch 1     loss=6.283743 [30.2 s]
+INFO:root:Epoch 2     loss=5.580311 [28.0 s]	dev=(NDCG@20:0.0260,RECALL@20:0.0636) * [3.5 s]
+INFO:root:Epoch 3     loss=5.366604 [29.3 s]
+INFO:root:Epoch 4     loss=5.250525 [45.6 s]	dev=(NDCG@20:0.0334,RECALL@20:0.0761) * [3.2 s]
+INFO:root:Epoch 5     loss=5.138115 [25.3 s]
+INFO:root:Epoch 6     loss=5.102615 [29.7 s]	dev=(NDCG@20:0.0356,RECALL@20:0.0781) * [3.4 s]
+INFO:root:Epoch 7     loss=5.040630 [29.6 s]
+INFO:root:Epoch 8     loss=5.006746 [36.6 s]	dev=(NDCG@20:0.0358,RECALL@20:0.0791) * [2.3 s]
+INFO:root:Epoch 9     loss=4.994378 [32.6 s]
+INFO:root:Epoch 10    loss=4.940167 [20.9 s]	dev=(NDCG@20:0.0364,RECALL@20:0.0800) * [2.3 s]
+INFO:root:Epoch 11    loss=4.948223 [41.9 s]
+INFO:root:Epoch 12    loss=4.911516 [34.2 s]	dev=(NDCG@20:0.0365,RECALL@20:0.0802) * [2.5 s]
+INFO:root:Epoch 13    loss=4.866081 [31.6 s]
+INFO:root:Epoch 14    loss=4.875135 [30.4 s]	dev=(NDCG@20:0.0374,RECALL@20:0.0823) * [3.0 s]
+INFO:root:Epoch 15    loss=4.873089 [33.1 s]
+INFO:root:Epoch 16    loss=4.824035 [38.3 s]	dev=(NDCG@20:0.0367,RECALL@20:0.0812) [3.2 s]
+INFO:root:Epoch 17    loss=4.805994 [32.4 s]
+INFO:root:Epoch 18    loss=4.822984 [30.7 s]	dev=(NDCG@20:0.0369,RECALL@20:0.0810) [2.7 s]
+INFO:root:Epoch 19    loss=4.828125 [25.8 s]
+INFO:root:Epoch 20    loss=4.827539 [44.8 s]	dev=(NDCG@20:0.0352,RECALL@20:0.0770) [3.3 s]
+INFO:root:Epoch 21    loss=4.839344 [24.8 s]
+INFO:root:Epoch 22    loss=4.792942 [22.5 s]	dev=(NDCG@20:0.0363,RECALL@20:0.0798) [2.9 s]
+INFO:root:Epoch 23    loss=4.809007 [14.2 s]
+INFO:root:Epoch 24    loss=4.777192 [30.7 s]	dev=(NDCG@20:0.0353,RECALL@20:0.0768) [3.4 s]
+INFO:root:Epoch 25    loss=4.797092 [42.4 s]
+INFO:root:Epoch 26    loss=4.825101 [32.4 s]	dev=(NDCG@20:0.0370,RECALL@20:0.0800) [2.9 s]
+INFO:root:Epoch 27    loss=4.815780 [34.1 s]
+INFO:root:Epoch 28    loss=4.758290 [34.1 s]	dev=(NDCG@20:0.0367,RECALL@20:0.0792) [3.7 s]
+INFO:root:Early stop at epoch 28 (dev check 14) based on dev result.
+INFO:root:
+Best Iter(dev)=    7 (epoch 14)	 dev=(NDCG@20:0.0374,RECALL@20:0.0823) [928.6 s]
+INFO:root:Load model from ../results/checkpoints/diffrec_grocery_t5_noise0p001.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0307,RECALL@10:0.0557,NDCG@20:0.0374,RECALL@20:0.0823)
+INFO:root:
+Test After Training: (NDCG@10:0.0197,RECALL@10:0.0362,NDCG@20:0.0240,RECALL@20:0.0535)
+INFO:root:
+--------------------------------------------- END: 2026-12-24 19:19:17 ---------------------------------------------

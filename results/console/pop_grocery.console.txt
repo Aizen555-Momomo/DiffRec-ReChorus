@@ -1,0 +1,39 @@
+Namespace(model_name='POP', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-22 21:06:49 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 512                 
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 10                  
+ epoch              | 1                   
+ eval_batch_size    | 1024                
+ gpu                | 0                   
+ l2                 | 0                   
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ random_seed        | 42                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Reading data from "../data/", dataset = "Grocery_and_Gourmet_Food" 
+Counting dataset statistics...
+"# user": 14681, "# item": 8713, "# entry": 151254
+Save corpus to ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+#params: 0
+POP()
+Prepare dev:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare dev:  21%|██        | 3106/14681 [00:00<00:00, 31032.95it/s]Prepare dev:  42%|████▏     | 6210/14681 [00:00<00:00, 30383.39it/s]Prepare dev:  63%|██████▎   | 9305/14681 [00:00<00:00, 30634.08it/s]Prepare dev:  84%|████████▍ | 12370/14681 [00:00<00:00, 29573.34it/s]                                                                     Prepare test:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare test:  20%|█▉        | 2906/14681 [00:00<00:00, 29045.28it/s]Prepare test:  41%|████      | 5958/14681 [00:00<00:00, 29911.17it/s]Prepare test:  61%|██████    | 8950/14681 [00:00<00:00, 29900.89it/s]Prepare test:  81%|████████▏ | 11941/14681 [00:00<00:00, 29828.69it/s]                                                                      Predict:   0%|                                                               | 0/15 [00:00<?, ?it/s]Predict:  67%|████████████████████████████████████                  | 10/15 [00:01<00:00,  9.53it/s]                                                                                                    Test Before Training: (NDCG@10:0.0039,RECALL@10:0.0076,NDCG@20:0.0055,RECALL@20:0.0139)
+Predict:   0%|                                                               | 0/15 [00:00<?, ?it/s]Predict:  60%|█████████████████████████████████                      | 9/15 [00:01<00:00,  8.93it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0067,RECALL@10:0.0132,NDCG@20:0.0091,RECALL@20:0.0229)
+Predict:   0%|                                                               | 0/15 [00:00<?, ?it/s]Predict:  67%|████████████████████████████████████                  | 10/15 [00:01<00:00,  9.87it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0039,RECALL@10:0.0076,NDCG@20:0.0055,RECALL@20:0.0139)
+
+--------------------------------------------- END: 2026-12-22 21:06:59 ---------------------------------------------

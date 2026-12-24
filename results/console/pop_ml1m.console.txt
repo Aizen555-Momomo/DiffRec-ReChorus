@@ -1,0 +1,39 @@
+Namespace(model_name='POP', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-22 20:53:55 ---------------------------------------------
+
+===================================
+ Arguments          | Values       
+===================================
+ batch_size         | 512         
+ data_appendix      |             
+ dataset            | MovieLens_1M
+ dropout            | 0           
+ early_stop         | 10          
+ epoch              | 1           
+ eval_batch_size    | 1024        
+ gpu                | 0           
+ l2                 | 0           
+ lr                 | 0.001       
+ main_metric        | RECALL@20   
+ num_neg            | 1           
+ num_workers        | 0           
+ optimizer          | Adam        
+ random_seed        | 42          
+ save_final_results | 0           
+ test_all           | 1           
+ topk               | 10,20       
+===================================
+Device: cuda
+Reading data from "../data/", dataset = "MovieLens_1M" 
+Counting dataset statistics...
+"# user": 6040, "# item": 3706, "# entry": 1000209
+Save corpus to ../data/MovieLens_1M\BaseReader.pkl
+#params: 0
+POP()
+Prepare dev:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare dev:  34%|███▍      | 2074/6040 [00:00<00:00, 20736.41it/s]                                                                   Prepare test:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare test:  84%|████████▍ | 5091/6040 [00:00<00:00, 50897.79it/s]                                                                    Predict:   0%|                                                                | 0/6 [00:00<?, ?it/s]                                                                                                    Test Before Training: (NDCG@10:0.0180,RECALL@10:0.0369,NDCG@20:0.0258,RECALL@20:0.0680)
+Predict:   0%|                                                                | 0/6 [00:00<?, ?it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0207,RECALL@10:0.0427,NDCG@20:0.0278,RECALL@20:0.0710)
+Predict:   0%|                                                                | 0/6 [00:00<?, ?it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0180,RECALL@10:0.0369,NDCG@20:0.0258,RECALL@20:0.0680)
+
+--------------------------------------------- END: 2026-12-22 20:54:01 ---------------------------------------------

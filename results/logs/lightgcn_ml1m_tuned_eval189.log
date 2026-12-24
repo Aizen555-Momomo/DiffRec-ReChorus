@@ -1,0 +1,46 @@
+INFO:root:Namespace(model_name='LightGCN', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-24 20:26:46 ---------------------------------------------
+INFO:root:
+===================================
+ Arguments          | Values       
+===================================
+ batch_size         | 2048        
+ data_appendix      |             
+ dataset            | MovieLens_1M
+ dropout            | 0           
+ early_stop         | 30          
+ emb_size           | 64          
+ epoch              | 190         
+ eval_batch_size    | 512         
+ gpu                | 0           
+ l2                 | 1e-08       
+ lr                 | 0.001       
+ main_metric        | RECALL@20   
+ n_layers           | 3           
+ num_neg            | 1           
+ num_workers        | 0           
+ optimizer          | Adam        
+ random_seed        | 42          
+ save_final_results | 0           
+ test_all           | 1           
+ topk               | 10,20       
+===================================
+INFO:root:Device: cuda
+INFO:root:Load corpus from ../data/MovieLens_1M\BaseReader.pkl
+INFO:root:#params: 623872
+INFO:root:LightGCN(
+  (encoder): LGCNEncoder(
+    (embedding_dict): ParameterDict(
+        (item_emb): Parameter containing: [torch.cuda.FloatTensor of size 3707x64 (cuda:0)]
+        (user_emb): Parameter containing: [torch.cuda.FloatTensor of size 6041x64 (cuda:0)]
+    )
+  )
+)
+INFO:root:Test Before Training: (NDCG@10:0.0015,RECALL@10:0.0036,NDCG@20:0.0024,RECALL@20:0.0073)
+INFO:root:Load model from ../results/checkpoints/lightgcn_ml1m_tuned_best189.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0433,RECALL@10:0.0861,NDCG@20:0.0598,RECALL@20:0.1523)
+INFO:root:
+Test After Training: (NDCG@10:0.0418,RECALL@10:0.0821,NDCG@20:0.0573,RECALL@20:0.1442)
+INFO:root:
+--------------------------------------------- END: 2026-12-24 20:27:36 ---------------------------------------------

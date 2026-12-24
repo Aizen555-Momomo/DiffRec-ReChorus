@@ -1,0 +1,239 @@
+{
+  "seeds": {
+    "ml1m": {
+      "complete": true,
+      "runs": [
+        "diffrec_ml1m_t5",
+        "diffrec_ml1m_t5_seed43",
+        "diffrec_ml1m_t5_seed44"
+      ],
+      "metrics": {
+        "RECALL@10": {
+          "mean": 0.08926666666666666,
+          "std": 0.0006027713773341669,
+          "values": [
+            0.0899,
+            0.0892,
+            0.0887
+          ]
+        },
+        "RECALL@20": {
+          "mean": 0.15263333333333332,
+          "std": 0.003453018003621378,
+          "values": [
+            0.1536,
+            0.1555,
+            0.1488
+          ]
+        },
+        "NDCG@10": {
+          "mean": 0.044333333333333336,
+          "std": 0.0008736894948054105,
+          "values": [
+            0.0441,
+            0.0436,
+            0.0453
+          ]
+        },
+        "NDCG@20": {
+          "mean": 0.06023333333333333,
+          "std": 0.0002309401076758489,
+          "values": [
+            0.0601,
+            0.0601,
+            0.0605
+          ]
+        }
+      },
+      "duration_seconds": [
+        76.0,
+        262.0,
+        211.0
+      ]
+    },
+    "grocery": {
+      "complete": true,
+      "runs": [
+        "diffrec_grocery_t5",
+        "diffrec_grocery_t5_seed43",
+        "diffrec_grocery_t5_seed44"
+      ],
+      "metrics": {
+        "RECALL@10": {
+          "mean": 0.03556666666666667,
+          "std": 0.0009609023536933045,
+          "values": [
+            0.0354,
+            0.0366,
+            0.0347
+          ]
+        },
+        "RECALL@20": {
+          "mean": 0.05313333333333333,
+          "std": 0.0012662279942148393,
+          "values": [
+            0.0529,
+            0.0545,
+            0.052
+          ]
+        },
+        "NDCG@10": {
+          "mean": 0.019266666666666665,
+          "std": 0.0006658328118479392,
+          "values": [
+            0.0196,
+            0.0197,
+            0.0185
+          ]
+        },
+        "NDCG@20": {
+          "mean": 0.0237,
+          "std": 0.0006999999999999998,
+          "values": [
+            0.024,
+            0.0242,
+            0.0229
+          ]
+        }
+      },
+      "duration_seconds": [
+        126.0,
+        443.0,
+        334.0
+      ]
+    }
+  },
+  "ablations": {
+    "ml1m": {
+      "main": "diffrec_ml1m_t5",
+      "variants": [
+        {
+          "label": "reweight=0",
+          "run": "diffrec_ml1m_t5_unweighted",
+          "factor": "reweight",
+          "value": 0,
+          "best_epoch": 30,
+          "duration_seconds": 256.0,
+          "test": {
+            "NDCG@10": 0.0436,
+            "RECALL@10": 0.0858,
+            "NDCG@20": 0.0606,
+            "RECALL@20": 0.1536
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": -0.40999999999999925,
+            "RECALL@20": 0.0,
+            "NDCG@10": -0.050000000000000044,
+            "NDCG@20": 0.050000000000000044
+          }
+        },
+        {
+          "label": "noise_scale=0.001",
+          "run": "diffrec_ml1m_t5_noise0p001",
+          "factor": "noise_scale",
+          "value": 0.001,
+          "best_epoch": 32,
+          "duration_seconds": 603.0,
+          "test": {
+            "NDCG@10": 0.046,
+            "RECALL@10": 0.0921,
+            "NDCG@20": 0.0622,
+            "RECALL@20": 0.1568
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": 0.22000000000000075,
+            "RECALL@20": 0.32000000000000084,
+            "NDCG@10": 0.1899999999999999,
+            "NDCG@20": 0.20999999999999977
+          }
+        },
+        {
+          "label": "noise_scale=0.1",
+          "run": "diffrec_ml1m_t5_noise0p1",
+          "factor": "noise_scale",
+          "value": 0.1,
+          "best_epoch": 24,
+          "duration_seconds": 533.0,
+          "test": {
+            "NDCG@10": 0.0414,
+            "RECALL@10": 0.0816,
+            "NDCG@20": 0.0575,
+            "RECALL@20": 0.1464
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": -0.8299999999999987,
+            "RECALL@20": -0.7199999999999984,
+            "NDCG@10": -0.27000000000000013,
+            "NDCG@20": -0.2599999999999998
+          }
+        }
+      ]
+    },
+    "grocery": {
+      "main": "diffrec_grocery_t5",
+      "variants": [
+        {
+          "label": "reweight=0",
+          "run": "diffrec_grocery_t5_unweighted",
+          "factor": "reweight",
+          "value": 0,
+          "best_epoch": 6,
+          "duration_seconds": 586.0,
+          "test": {
+            "NDCG@10": 0.019,
+            "RECALL@10": 0.0346,
+            "NDCG@20": 0.0236,
+            "RECALL@20": 0.0527
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": -0.08000000000000021,
+            "RECALL@20": -0.020000000000000573,
+            "NDCG@10": -0.059999999999999984,
+            "NDCG@20": -0.040000000000000105
+          }
+        },
+        {
+          "label": "noise_scale=0.001",
+          "run": "diffrec_grocery_t5_noise0p001",
+          "factor": "noise_scale",
+          "value": 0.001,
+          "best_epoch": 7,
+          "duration_seconds": 949.0,
+          "test": {
+            "NDCG@10": 0.0197,
+            "RECALL@10": 0.0362,
+            "NDCG@20": 0.024,
+            "RECALL@20": 0.0535
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": 0.08000000000000021,
+            "RECALL@20": 0.05999999999999964,
+            "NDCG@10": 0.00999999999999994,
+            "NDCG@20": 0.0
+          }
+        },
+        {
+          "label": "noise_scale=0.01",
+          "run": "diffrec_grocery_t5_noise0p01",
+          "factor": "noise_scale",
+          "value": 0.01,
+          "best_epoch": 8,
+          "duration_seconds": 1134.0,
+          "test": {
+            "NDCG@10": 0.019,
+            "RECALL@10": 0.0359,
+            "NDCG@20": 0.0239,
+            "RECALL@20": 0.0554
+          },
+          "delta_pp_vs_main": {
+            "RECALL@10": 0.050000000000000044,
+            "RECALL@20": 0.24999999999999953,
+            "NDCG@10": -0.059999999999999984,
+            "NDCG@20": -0.00999999999999994
+          }
+        }
+      ]
+    }
+  },
+  "units": "metrics stored in [0,1]; deltas in percentage points"
+}

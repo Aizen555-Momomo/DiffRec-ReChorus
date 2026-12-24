@@ -1,0 +1,120 @@
+INFO:root:Namespace(model_name='LightGCN', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-22 20:55:27 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 10                  
+ emb_size           | 64                  
+ epoch              | 60                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-05               
+ lr                 | 0.005               
+ main_metric        | RECALL@20           
+ n_layers           | 3                   
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ random_seed        | 42                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "Grocery_and_Gourmet_Food" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 14681, "# item": 8713, "# entry": 151254
+INFO:root:Save corpus to ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+INFO:root:#params: 1497344
+INFO:root:LightGCN(
+  (encoder): LGCNEncoder(
+    (embedding_dict): ParameterDict(
+        (item_emb): Parameter containing: [torch.cuda.FloatTensor of size 8714x64 (cuda:0)]
+        (user_emb): Parameter containing: [torch.cuda.FloatTensor of size 14682x64 (cuda:0)]
+    )
+  )
+)
+INFO:root:Test Before Training: (NDCG@10:0.0009,RECALL@10:0.0019,NDCG@20:0.0011,RECALL@20:0.0029)
+INFO:root:Optimizer: Adam
+INFO:root:Namespace(model_name='LightGCN', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-22 21:04:44 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 10                  
+ emb_size           | 64                  
+ epoch              | 60                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-05               
+ lr                 | 0.005               
+ main_metric        | RECALL@20           
+ n_layers           | 3                   
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ random_seed        | 42                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "Grocery_and_Gourmet_Food" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 14681, "# item": 8713, "# entry": 151254
+INFO:root:Save corpus to ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+INFO:root:#params: 1497344
+INFO:root:LightGCN(
+  (encoder): LGCNEncoder(
+    (embedding_dict): ParameterDict(
+        (item_emb): Parameter containing: [torch.cuda.FloatTensor of size 8714x64 (cuda:0)]
+        (user_emb): Parameter containing: [torch.cuda.FloatTensor of size 14682x64 (cuda:0)]
+    )
+  )
+)
+INFO:root:Test Before Training: (NDCG@10:0.0009,RECALL@10:0.0019,NDCG@20:0.0011,RECALL@20:0.0029)
+INFO:root:Optimizer: Adam
+INFO:root:Epoch 1     loss=0.5182 [3.5 s]	dev=(NDCG@20:0.0117,RECALL@20:0.0309) [1.9 s] *
+INFO:root:Epoch 2     loss=0.4498 [1.6 s]	dev=(NDCG@20:0.0173,RECALL@20:0.0433) [2.0 s] *
+INFO:root:Epoch 3     loss=0.4228 [1.7 s]	dev=(NDCG@20:0.0235,RECALL@20:0.0576) [2.0 s] *
+INFO:root:Epoch 4     loss=0.4056 [1.8 s]	dev=(NDCG@20:0.0266,RECALL@20:0.0661) [2.1 s] *
+INFO:root:Epoch 5     loss=0.3982 [1.6 s]	dev=(NDCG@20:0.0280,RECALL@20:0.0707) [2.1 s] *
+INFO:root:Epoch 6     loss=0.3893 [1.7 s]	dev=(NDCG@20:0.0284,RECALL@20:0.0709) [1.9 s] *
+INFO:root:Epoch 7     loss=0.3828 [1.7 s]	dev=(NDCG@20:0.0288,RECALL@20:0.0723) [2.0 s] *
+INFO:root:Epoch 8     loss=0.3820 [1.5 s]	dev=(NDCG@20:0.0290,RECALL@20:0.0715) [1.8 s]
+INFO:root:Epoch 9     loss=0.3797 [1.6 s]	dev=(NDCG@20:0.0292,RECALL@20:0.0725) [1.8 s] *
+INFO:root:Epoch 10    loss=0.3788 [1.9 s]	dev=(NDCG@20:0.0292,RECALL@20:0.0718) [1.9 s]
+INFO:root:Epoch 11    loss=0.3786 [1.6 s]	dev=(NDCG@20:0.0292,RECALL@20:0.0719) [2.0 s]
+INFO:root:Epoch 12    loss=0.3771 [1.6 s]	dev=(NDCG@20:0.0293,RECALL@20:0.0726) [1.9 s] *
+INFO:root:Epoch 13    loss=0.3784 [1.5 s]	dev=(NDCG@20:0.0293,RECALL@20:0.0728) [1.9 s] *
+INFO:root:Epoch 14    loss=0.3789 [1.5 s]	dev=(NDCG@20:0.0296,RECALL@20:0.0732) [2.0 s] *
+INFO:root:Epoch 15    loss=0.3779 [1.8 s]	dev=(NDCG@20:0.0299,RECALL@20:0.0746) [2.3 s] *
+INFO:root:Epoch 16    loss=0.3784 [2.0 s]	dev=(NDCG@20:0.0297,RECALL@20:0.0736) [2.1 s]
+INFO:root:Epoch 17    loss=0.3778 [2.0 s]	dev=(NDCG@20:0.0295,RECALL@20:0.0730) [2.0 s]
+INFO:root:Epoch 18    loss=0.3771 [1.9 s]	dev=(NDCG@20:0.0294,RECALL@20:0.0727) [2.1 s]
+INFO:root:Epoch 19    loss=0.3773 [1.8 s]	dev=(NDCG@20:0.0298,RECALL@20:0.0741) [2.0 s]
+INFO:root:Epoch 20    loss=0.3774 [1.8 s]	dev=(NDCG@20:0.0299,RECALL@20:0.0738) [2.3 s]
+INFO:root:Epoch 21    loss=0.3770 [1.7 s]	dev=(NDCG@20:0.0294,RECALL@20:0.0732) [2.0 s]
+INFO:root:Epoch 22    loss=0.3791 [2.3 s]	dev=(NDCG@20:0.0299,RECALL@20:0.0738) [2.3 s]
+INFO:root:Epoch 23    loss=0.3759 [1.8 s]	dev=(NDCG@20:0.0294,RECALL@20:0.0721) [2.0 s]
+INFO:root:Epoch 24    loss=0.3779 [1.8 s]	dev=(NDCG@20:0.0295,RECALL@20:0.0734) [2.0 s]
+INFO:root:Early stop at 24 based on dev result.
+INFO:root:
+Best Iter(dev)=   15	 dev=(NDCG@20:0.0299,RECALL@20:0.0746) [92.4 s] 
+INFO:root:Load model from ../results/checkpoints/lightgcn_grocery.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0226,RECALL@10:0.0454,NDCG@20:0.0299,RECALL@20:0.0746)
+INFO:root:
+Test After Training: (NDCG@10:0.0175,RECALL@10:0.0373,NDCG@20:0.0228,RECALL@20:0.0586)
+INFO:root:
+--------------------------------------------- END: 2026-12-22 21:06:31 ---------------------------------------------

@@ -1,0 +1,110 @@
+INFO:root:Namespace(model_name='DiffRec', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-24 18:54:20 ---------------------------------------------
+INFO:root:
+===================================
+ Arguments          | Values       
+===================================
+ batch_size         | 512         
+ data_appendix      |             
+ dataset            | MovieLens_1M
+ diff_dropout       | 0.5         
+ diff_norm          | 0           
+ dims               | [200,600]   
+ dropout            | 0           
+ early_stop         | 15          
+ emb_size           | 10          
+ epoch              | 40          
+ eval_batch_size    | 512         
+ eval_every         | 1           
+ gpu                | 0           
+ l2                 | 0           
+ lr                 | 0.001       
+ main_metric        | RECALL@20   
+ mean_type          | x0          
+ noise_max          | 0.005       
+ noise_min          | 0.0005      
+ noise_scale        | 0.1         
+ noise_schedule     | linear-var  
+ num_neg            | 1           
+ num_workers        | 0           
+ optimizer          | AdamW       
+ random_seed        | 42          
+ reweight           | 1           
+ sampling_noise     | 0           
+ sampling_steps     | 0           
+ save_final_results | 0           
+ steps              | 5           
+ test_all           | 1           
+ topk               | 10,20       
+===================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "MovieLens_1M" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 6040, "# item": 3706, "# entry": 1000209
+INFO:root:Save corpus to ../data/MovieLens_1M\BaseReader.pkl
+INFO:root:#params: 4699617
+INFO:root:DiffRec(
+  (diffusion): GaussianDiffusion()
+  (denoiser): DNN(
+    (emb_layer): Linear(in_features=10, out_features=10, bias=True)
+    (in_layers): ModuleList(
+      (0): Linear(in_features=3717, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=200, bias=True)
+    )
+    (out_layers): ModuleList(
+      (0): Linear(in_features=200, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=3707, bias=True)
+    )
+    (drop): Dropout(p=0.5, inplace=False)
+  )
+)
+INFO:root:Test Before Training: (NDCG@10:0.0008,RECALL@10:0.0015,NDCG@20:0.0012,RECALL@20:0.0033)
+INFO:root:Optimizer: AdamW
+INFO:root:Epoch 1     loss=845.602823 [15.5 s]	dev=(NDCG@20:0.0169,RECALL@20:0.0445) * [0.8 s]
+INFO:root:Epoch 2     loss=633.226310 [12.0 s]	dev=(NDCG@20:0.0301,RECALL@20:0.0724) * [0.8 s]
+INFO:root:Epoch 3     loss=576.286659 [21.9 s]	dev=(NDCG@20:0.0410,RECALL@20:0.1031) * [1.1 s]
+INFO:root:Epoch 4     loss=539.209086 [30.7 s]	dev=(NDCG@20:0.0455,RECALL@20:0.1127) * [1.0 s]
+INFO:root:Epoch 5     loss=523.352441 [20.2 s]	dev=(NDCG@20:0.0486,RECALL@20:0.1232) * [0.8 s]
+INFO:root:Epoch 6     loss=508.635434 [17.7 s]	dev=(NDCG@20:0.0510,RECALL@20:0.1288) * [0.8 s]
+INFO:root:Epoch 7     loss=497.671571 [12.7 s]	dev=(NDCG@20:0.0548,RECALL@20:0.1361) * [0.8 s]
+INFO:root:Epoch 8     loss=487.846377 [10.7 s]	dev=(NDCG@20:0.0567,RECALL@20:0.1389) * [0.7 s]
+INFO:root:Epoch 9     loss=483.326015 [6.6 s]	dev=(NDCG@20:0.0576,RECALL@20:0.1452) * [0.9 s]
+INFO:root:Epoch 10    loss=475.523800 [11.3 s]	dev=(NDCG@20:0.0585,RECALL@20:0.1455) * [0.7 s]
+INFO:root:Epoch 11    loss=469.739282 [17.7 s]	dev=(NDCG@20:0.0581,RECALL@20:0.1482) * [0.9 s]
+INFO:root:Epoch 12    loss=464.053545 [23.3 s]	dev=(NDCG@20:0.0610,RECALL@20:0.1515) * [0.9 s]
+INFO:root:Epoch 13    loss=460.208944 [17.3 s]	dev=(NDCG@20:0.0614,RECALL@20:0.1556) * [1.0 s]
+INFO:root:Epoch 14    loss=455.683238 [20.7 s]	dev=(NDCG@20:0.0611,RECALL@20:0.1533) [0.8 s]
+INFO:root:Epoch 15    loss=453.507329 [13.7 s]	dev=(NDCG@20:0.0616,RECALL@20:0.1581) * [0.9 s]
+INFO:root:Epoch 16    loss=448.623596 [13.7 s]	dev=(NDCG@20:0.0602,RECALL@20:0.1526) [0.8 s]
+INFO:root:Epoch 17    loss=445.542000 [5.2 s]	dev=(NDCG@20:0.0613,RECALL@20:0.1556) [0.6 s]
+INFO:root:Epoch 18    loss=444.978090 [9.2 s]	dev=(NDCG@20:0.0622,RECALL@20:0.1591) * [0.6 s]
+INFO:root:Epoch 19    loss=440.793630 [8.9 s]	dev=(NDCG@20:0.0618,RECALL@20:0.1576) [0.7 s]
+INFO:root:Epoch 20    loss=437.307305 [9.5 s]	dev=(NDCG@20:0.0614,RECALL@20:0.1579) [0.7 s]
+INFO:root:Epoch 21    loss=437.564204 [11.4 s]	dev=(NDCG@20:0.0628,RECALL@20:0.1558) [0.8 s]
+INFO:root:Epoch 22    loss=434.342932 [7.7 s]	dev=(NDCG@20:0.0636,RECALL@20:0.1565) [0.7 s]
+INFO:root:Epoch 23    loss=433.862143 [11.6 s]	dev=(NDCG@20:0.0623,RECALL@20:0.1570) [0.7 s]
+INFO:root:Epoch 24    loss=431.187457 [8.1 s]	dev=(NDCG@20:0.0632,RECALL@20:0.1609) * [0.6 s]
+INFO:root:Epoch 25    loss=430.716200 [9.9 s]	dev=(NDCG@20:0.0626,RECALL@20:0.1540) [0.7 s]
+INFO:root:Epoch 26    loss=429.845914 [10.4 s]	dev=(NDCG@20:0.0641,RECALL@20:0.1596) [0.8 s]
+INFO:root:Epoch 27    loss=427.513557 [9.0 s]	dev=(NDCG@20:0.0608,RECALL@20:0.1497) [0.7 s]
+INFO:root:Epoch 28    loss=425.986614 [11.6 s]	dev=(NDCG@20:0.0607,RECALL@20:0.1561) [0.9 s]
+INFO:root:Epoch 29    loss=422.941599 [11.8 s]	dev=(NDCG@20:0.0629,RECALL@20:0.1531) [0.7 s]
+INFO:root:Epoch 30    loss=424.148006 [11.7 s]	dev=(NDCG@20:0.0620,RECALL@20:0.1588) [0.7 s]
+INFO:root:Epoch 31    loss=422.972869 [7.1 s]	dev=(NDCG@20:0.0623,RECALL@20:0.1550) [0.7 s]
+INFO:root:Epoch 32    loss=420.864781 [12.2 s]	dev=(NDCG@20:0.0617,RECALL@20:0.1584) [0.8 s]
+INFO:root:Epoch 33    loss=419.353039 [12.4 s]	dev=(NDCG@20:0.0622,RECALL@20:0.1558) [0.7 s]
+INFO:root:Epoch 34    loss=421.105777 [12.5 s]	dev=(NDCG@20:0.0633,RECALL@20:0.1566) [0.7 s]
+INFO:root:Epoch 35    loss=420.292145 [10.3 s]	dev=(NDCG@20:0.0626,RECALL@20:0.1594) [0.7 s]
+INFO:root:Epoch 36    loss=417.791147 [12.3 s]	dev=(NDCG@20:0.0617,RECALL@20:0.1584) [0.8 s]
+INFO:root:Epoch 37    loss=415.865586 [12.9 s]	dev=(NDCG@20:0.0641,RECALL@20:0.1588) [0.8 s]
+INFO:root:Epoch 38    loss=415.809489 [12.0 s]	dev=(NDCG@20:0.0630,RECALL@20:0.1578) [0.7 s]
+INFO:root:Early stop at epoch 38 (dev check 38) based on dev result.
+INFO:root:
+Best Iter(dev)=   24 (epoch 24)	 dev=(NDCG@20:0.0632,RECALL@20:0.1609) [523.2 s]
+INFO:root:Load model from ../results/checkpoints/diffrec_ml1m_t5_noise0p1.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0464,RECALL@10:0.0934,NDCG@20:0.0632,RECALL@20:0.1609)
+INFO:root:
+Test After Training: (NDCG@10:0.0414,RECALL@10:0.0816,NDCG@20:0.0575,RECALL@20:0.1464)
+INFO:root:
+--------------------------------------------- END: 2026-12-24 19:03:13 ---------------------------------------------

@@ -1,0 +1,18 @@
+.ipynb_checkpoints/
+*.xlsx
+.idea/
+__pycache__/
+.DS_Store
+*.pyc
+figure/
+doc/
+model/
+search.py
+*.pkl
+.vscode/
+
+# Local reproduction artifacts (rebuildable or too large for source control)
+.venv/
+work_test/
+results/checkpoints/
+results/logs/*/rec-*.csv

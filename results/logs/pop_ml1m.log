@@ -1,0 +1,39 @@
+INFO:root:Namespace(model_name='POP', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-22 20:53:55 ---------------------------------------------
+INFO:root:
+===================================
+ Arguments          | Values       
+===================================
+ batch_size         | 512         
+ data_appendix      |             
+ dataset            | MovieLens_1M
+ dropout            | 0           
+ early_stop         | 10          
+ epoch              | 1           
+ eval_batch_size    | 1024        
+ gpu                | 0           
+ l2                 | 0           
+ lr                 | 0.001       
+ main_metric        | RECALL@20   
+ num_neg            | 1           
+ num_workers        | 0           
+ optimizer          | Adam        
+ random_seed        | 42          
+ save_final_results | 0           
+ test_all           | 1           
+ topk               | 10,20       
+===================================
+INFO:root:Device: cuda
+INFO:root:Reading data from "../data/", dataset = "MovieLens_1M" 
+INFO:root:Counting dataset statistics...
+INFO:root:"# user": 6040, "# item": 3706, "# entry": 1000209
+INFO:root:Save corpus to ../data/MovieLens_1M\BaseReader.pkl
+INFO:root:#params: 0
+INFO:root:POP()
+INFO:root:Test Before Training: (NDCG@10:0.0180,RECALL@10:0.0369,NDCG@20:0.0258,RECALL@20:0.0680)
+INFO:root:
+Dev  After Training: (NDCG@10:0.0207,RECALL@10:0.0427,NDCG@20:0.0278,RECALL@20:0.0710)
+INFO:root:
+Test After Training: (NDCG@10:0.0180,RECALL@10:0.0369,NDCG@20:0.0258,RECALL@20:0.0680)
+INFO:root:
+--------------------------------------------- END: 2026-12-22 20:54:01 ---------------------------------------------
