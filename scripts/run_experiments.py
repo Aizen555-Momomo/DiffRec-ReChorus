@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -26,7 +27,7 @@ SRC = ROOT / "src"
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", default="diffrec",
-                        choices=["diffrec", "baselines", "ablations", "all"])
+                        choices=["diffrec", "baselines", "ablations", "sensitivity", "all"])
     parser.add_argument("--only", default="", help="Comma-separated experiment names.")
     options = parser.parse_args()
 
@@ -49,6 +50,15 @@ def main():
         console_path = console_dir / (name + ".console.txt")
         model_path = ROOT / "results" / "checkpoints" / (name + ".pt")
         model_path.parent.mkdir(parents=True, exist_ok=True)
+        # Inference-only variants (for example T-prime sensitivity) reuse an
+        # already trained checkpoint.  Copy it so --train 0 --load 1 follows
+        # the normal per-run model_path without overwriting the source run.
+        checkpoint_from = cfg.get("checkpoint_from")
+        if checkpoint_from:
+            source = ROOT / "results" / "checkpoints" / (checkpoint_from + ".pt")
+            if not source.exists():
+                raise FileNotFoundError("checkpoint_from run is missing: %s" % source)
+            shutil.copyfile(source, model_path)
         cmd = [sys.executable, "main.py"]
         cmd.extend(cfg["args"])
         cmd.extend([

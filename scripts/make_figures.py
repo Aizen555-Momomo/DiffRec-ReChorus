@@ -201,4 +201,40 @@ if rob_path.exists():
     else:
         print("Robustness figure skipped: runs incomplete")
 
+# 5. Reviewer-requested T and T-prime small sweep on MovieLens-1M (seed 42).
+if rob_path.exists():
+    sens = rob.get("sensitivity", {}).get("items", [])
+    t_items = sorted((x for x in sens if x["factor"] == "T"), key=lambda x: x["value"])
+    tp_items = sorted((x for x in sens if x["factor"] == "T_prime"), key=lambda x: x["value"])
+    if t_items and tp_items:
+        fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.15))
+        for ax, items, xlabel, title in (
+            (axes[0], t_items, "扩散总步数 T", "(a) 重新训练：T ∈ {2, 5, 10}"),
+            (axes[1], tp_items, "暖启动前向步数 T′", "(b) 只改变推理：T′ ∈ {0, 1, 2}"),
+        ):
+            xs = [x["value"] for x in items]
+            rs = [100 * x["test"]["RECALL@20"] for x in items]
+            ns = [100 * x["test"]["NDCG@20"] for x in items]
+            ax.plot(xs, rs, marker="o", color=NAVY, lw=2.0, label="Recall@20")
+            ax.plot(xs, ns, marker="s", color=ORANGE, lw=2.0, label="NDCG@20")
+            for x, r, n in zip(xs, rs, ns):
+                ax.annotate(f"{r:.2f}", (x, r), xytext=(0, 7), textcoords="offset points",
+                            ha="center", fontsize=8.3, color=NAVY)
+                ax.annotate(f"{n:.2f}", (x, n), xytext=(0, -14), textcoords="offset points",
+                            ha="center", fontsize=8.3, color=ORANGE)
+            ax.set_xticks(xs, [str(x) for x in xs])
+            ax.set_xlabel(xlabel)
+            ax.set_ylabel("测试集得分（%）")
+            ax.set_title(title, loc="left", fontsize=10.8, fontweight="bold", color="#17365D")
+            ax.grid(axis="y", alpha=.22, linewidth=.7)
+            ax.legend(frameon=False, fontsize=8.8, loc="best")
+            lo = min(min(rs), min(ns))
+            hi = max(max(rs), max(ns))
+            ax.set_ylim(max(0, lo - 1.2), hi + 1.1)
+        fig.suptitle("MovieLens-1M：T 与 T′ 的小范围敏感性（种子 42）", x=.02, ha="left",
+                     fontsize=13, fontweight="bold", color="#17365D")
+        fig.tight_layout(rect=(0, 0, 1, .94), w_pad=3.0)
+        fig.savefig(OUT / "fig_sensitivity.png", dpi=230, bbox_inches="tight")
+        plt.close(fig)
+
 print("Created figures:", *(p.name for p in sorted(OUT.glob("*.png"))))

@@ -1,5 +1,5 @@
 # -*- coding: UTF-8 -*-
-"""Render the measured results in summary.json / robustness.json as RESULTS.md."""
+"""Render measured results in summary/robustness/user_significance as RESULTS.md."""
 
 import json
 from pathlib import Path
@@ -9,12 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "results"
 summary = json.loads((RES / "summary.json").read_text(encoding="utf-8"))
 rob = json.loads((RES / "robustness.json").read_text(encoding="utf-8"))
+user_sig = json.loads((RES / "user_significance.json").read_text(encoding="utf-8"))
 by_name = {row["name"]: row for row in summary}
 METRICS = ["RECALL@10", "RECALL@20", "NDCG@10", "NDCG@20"]
 
 
 def p(value):
     return f"{100 * value:.2f}%"
+
+
+def pf(value):
+    return "<0.0001" if value < 0.0001 else f"{value:.4f}"
 
 
 def model_label(name):
@@ -29,8 +34,8 @@ def model_label(name):
 lines = [
     "# DiffRec × ReChorus 复现结果",
     "",
-    "本文件由 `scripts/build_results_md.py` 从 `results/summary.json` 与 `results/robustness.json` 生成，",
-    "是 [README.md](README.md) 与作业报告的机器可复核结果索引。所有数值的单位均为百分数；`pp` 表示百分点。",
+    "本文件由 `scripts/build_results_md.py` 从 `results/summary.json`、`robustness.json`、",
+    "`user_significance.json` 生成，是 [README.md](README.md) 与作业报告的机器可复核结果索引。",
     "所有模型使用同一 ReChorus 全排序协议，论文原始预处理/采样评测不同，因此不能逐项对齐论文主表。",
     "",
     "## 1. 主结果（随机种子 42）",
@@ -80,50 +85,93 @@ lines += [
     "## 3. 强基线同预算种子复核",
     "",
     "BPR-MF 在两个数据集上均补跑种子 43/44；Grocery 的 LightGCN 也补跑至三个种子。",
-    "调参后的 MovieLens-1M LightGCN 单次约 2.6 小时，仍只有一个种子，未用缩短预算的版本冒充重复性证据。",
+    "调参后的 MovieLens-1M LightGCN 单次约 158 分钟；另做热启动续训检查，见第 6 节。",
     "",
     "| 数据集 | 模型 | 种子 | R@20 | N@20 |",
     "|---|---|---:|---:|---:|",
 ]
 for key, label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
-    for model, model_label in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
+    for model, label_model in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
         group = rob["baselines"][key][model]
         if not group["complete"]:
             continue
         for seed, run in zip((42, 43, 44), group["present"]):
             rec = by_name[run]
             lines.append(
-                f"| {label} | {model_label} | {seed} | {p(rec['test']['RECALL@20'])} | {p(rec['test']['NDCG@20'])} |"
+                f"| {label} | {label_model} | {seed} | {p(rec['test']['RECALL@20'])} | {p(rec['test']['NDCG@20'])} |"
             )
 
 lines += [
     "",
-    "完整三种子组的均值、样本标准差，以及相对 DiffRec 的同种子差值（DiffRec 减基线；正数表示 DiffRec 更高）：",
+    "完整三种子组的均值、样本标准差，以及相对 DiffRec 的均值差（DiffRec 减基线；正数表示 DiffRec 更高）：",
     "",
-    "| 数据集 | 对照 | R@20 均值±标准差 | N@20 均值±标准差 | ΔR@20/pp | 名义 p(R) | ΔN@20/pp | 名义 p(N) |",
-    "|---|---|---:|---:|---:|---:|---:|---:|",
+    "| 数据集 | 对照 | R@20 均值±标准差 | N@20 均值±标准差 | ΔR@20/pp | ΔN@20/pp |",
+    "|---|---|---:|---:|---:|---:|",
 ]
 for key, label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
-    for model, model_label in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
+    for model, label_model in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
         group = rob["baselines"][key][model]
         if not group["complete"]:
             continue
         r = group["metrics"]["RECALL@20"]
         n = group["metrics"]["NDCG@20"]
-        pr = group["paired_vs_diffrec"]["RECALL@20"]
-        pn = group["paired_vs_diffrec"]["NDCG@20"]
+        delta = group["mean_difference_pp_vs_diffrec"]
         lines.append(
-            f"| {label} | {model_label} | {p(r['mean'])} ± {100*r['std']:.2f} pp | "
-            f"{p(n['mean'])} ± {100*n['std']:.2f} pp | {pr['mean_difference_pp']:+.2f} | "
-            f"{pr['p_two_sided']:.4g} | {pn['mean_difference_pp']:+.2f} | {pn['p_two_sided']:.4g} |"
+            f"| {label} | {label_model} | {p(r['mean'])} ± {100*r['std']:.2f} pp | "
+            f"{p(n['mean'])} ± {100*n['std']:.2f} pp | {delta['RECALL@20']:+.2f} | {delta['NDCG@20']:+.2f} |"
         )
 
 lines += [
     "",
-    "注：表中 p 值为未做多重比较校正的双侧配对 t 检验（n=3、df=2），只作探索性描述，不能据此宣布显著；"
-    "MovieLens-1M LightGCN 未完成三种子，故不列入配对检验。",
+    "注：n=3 的三种子标准差只描述训练波动，**不再用 n=3 计算 p 值**。显著性证据来自下节的用户级配对检验。",
     "",
-    "## 4. 单因素消融与噪声尺度敏感性（种子 42）",
+    "## 4. 用户级配对检验（主种子 42）",
+    "",
+    "Recall@20 在此二值留出协议下等价于逐用户 Hit@20（每个用户只有一个测试目标）。",
+    "对其用精确双侧 McNemar 检验；NDCG@20 是连续分数，用双侧 Wilcoxon 符号秩检验。",
+    "主分析预先指定种子 42；种子 43/44 仅作重复证据，不把三个种子池化为更多独立用户。",
+    "Holm 校正覆盖三个对照×两个指标的六个主种子检验。",
+    "",
+    "| 数据集 | 对照 | 用户数 | ΔR/pp(42) | McNemar p | Holm p | ΔN/pp(42) | Wilcoxon p | Holm p |",
+    "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+]
+for key, label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
+    for model, label_model in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
+        comp = user_sig["comparisons"].get(key, {}).get(model)
+        if not comp:
+            continue
+        r = comp["seeds"]["42"]["RECALL@20"]
+        n = comp["seeds"]["42"]["NDCG@20"]
+        lines.append(
+            f"| {label} | {label_model} | {r['n_users']} | {r['mean_difference_pp']:+.2f} | "
+            f"{pf(r['p_two_sided'])} | {pf(r['p_holm_six_primary'])} | {n['mean_difference_pp']:+.2f} | "
+            f"{pf(n['p_two_sided'])} | {pf(n['p_holm_six_primary'])} |"
+        )
+
+lines += [
+    "",
+    "逐种子原始结果（未作多重校正的探索性重复）：",
+    "",
+    "| 数据集 | 对照 | 种子 | ΔR/pp | McNemar p | ΔN/pp | Wilcoxon p | 方向一致 |",
+    "|---|---|---:|---:|---:|---:|---:|---|",
+]
+for key, label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
+    for model, label_model in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
+        comp = user_sig["comparisons"].get(key, {}).get(model)
+        if not comp:
+            continue
+        for seed in ("42", "43", "44"):
+            r = comp["seeds"][seed]["RECALL@20"]
+            n = comp["seeds"][seed]["NDCG@20"]
+            direction = "同号" if ((r["mean_difference"] >= 0) == (n["mean_difference"] >= 0)) else "异号"
+            lines.append(
+                f"| {label} | {label_model} | {seed} | {r['mean_difference_pp']:+.2f} | {pf(r['p_two_sided'])} | "
+                f"{n['mean_difference_pp']:+.2f} | {pf(n['p_two_sided'])} | {direction} |"
+            )
+
+lines += [
+    "",
+    "## 5. 单因素消融与噪声尺度敏感性（种子 42）",
     "",
     "每个变体只改变主配置的一个因素；`reweight=0` 关闭信噪比重加权，仍保留 x₀ 预测与损失重要性采样；",
     "噪声行只改变 `noise_scale`。差值相对同数据集主结果，正数表示优于主配置。",
@@ -139,30 +187,62 @@ for key, label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
         f"{p(main['test']['NDCG@20'])} | — | — |"
     )
     for item in group["variants"]:
+        if not item.get("complete", True):
+            continue
         delta = item["delta_pp_vs_main"]
         lines.append(
             f"| {label} | {item['label']} | {item['best_epoch']} | {p(item['test']['RECALL@20'])} | "
             f"{p(item['test']['NDCG@20'])} | {delta['RECALL@20']:+.2f} | {delta['NDCG@20']:+.2f} |"
         )
 
+lines += ["", "## 6. T 与 T′ 小扫描、LightGCN 续训", ""]
+sens = rob.get("sensitivity", {}).get("items", [])
+if sens:
+    lines += [
+        "T 改变前向加噪步数，需重新训练；T′ 只改变确定性逆向链的暖启动，复用 T=5 种子 42 检查点。",
+        "两项目标均只做小范围检查，不是完整网格搜索，也不事后替换主配置。",
+        "",
+        "| 因素 | 取值 | 运行 | 类型 | 最佳轮次 | Dev R@20 | Test R@20 | Test N@20 | ΔR/pp | ΔN/pp |",
+        "|---|---:|---|---|---:|---:|---:|---:|---:|---:|",
+    ]
+    for item in sens:
+        lines.append(
+            f"| {item['factor']} | {item['value']} | `{item['run']}` | "
+            f"{'重训' if item['train'] else '只推理'} | {item['best_epoch'] if item['best_epoch'] is not None else '—'} | "
+            f"{p(item['dev']['RECALL@20'])} | {p(item['test']['RECALL@20'])} | {p(item['test']['NDCG@20'])} | "
+            f"{item['delta_pp_vs_main']['RECALL@20']:+.2f} | {item['delta_pp_vs_main']['NDCG@20']:+.2f} |"
+        )
+    lines.append("")
+ext = rob.get("lightgcn_extension")
+if ext:
+    o, e = ext["original"], ext["extension"]
+    lines += [
+        "MovieLens-1M 调参 LightGCN：从第 200 轮的最佳验证检查点（第 199 轮）热启动、重建优化器后再训练 100 轮。",
+        "这是收敛预算检查，不是第四种子的主比较。",
+        "",
+        f"- 原 200 轮：Dev R@20 {p(o['dev']['RECALL@20'])}，Test R@20/N@20 {p(o['test']['RECALL@20'])}/{p(o['test']['NDCG@20'])}。",
+        f"- 热启动续训阶段：Dev R@20 {p(e['dev']['RECALL@20'])}，Test R@20/N@20 {p(e['test']['RECALL@20'])}/{p(e['test']['NDCG@20'])}。",
+        f"- 测试变化：ΔR@20 {ext['delta_pp_vs_original']['RECALL@20']:+.2f} pp，ΔN@20 {ext['delta_pp_vs_original']['NDCG@20']:+.2f} pp。",
+        "",
+    ]
+
 lines += [
+    "## 7. 怎样读这些数字",
     "",
-    "## 5. 怎样读这些数字",
+    "- 种子标准差描述的是重新初始化、重新抽噪声时的波动；用户级 p 值描述的是同一批评测用户上两模型配对差异的稳定性。两者回答不同问题，不能互相替代。",
+    "- 用户级 p 值很大程度由 n=6040/14681 驱动，显著不等于实际差距大；应同时看 Δpp、置信区间、命中变化方向和三种子重复性。",
+    "- 消融与 T/T′ 为子种子单因素检查，不等价于完整超参数网格；T/T′ 的小范围点估计不作普遍最优声明。",
+    "- `robustness.json`、`user_significance.json` 与 `per_user/*.npz` 保留原始值或逐用户结果；报告 DOCX/PDF、图表和本文件由同一批日志生成。",
     "",
-    "- 三种子表同时给出 DiffRec 与三组可承受基线的经验波动。MovieLens-1M 上 DiffRec 的重复均值高于 BPR-MF；"
-    "Grocery 上 BPR-MF 的 Recall/NDCG 均值及 LightGCN 的 Recall 均值反超；LightGCN 的 NDCG 均值差缩小为 +0.05 pp，名义 p=0.423，差异不稳。",
-    "- MovieLens-1M 的调参 LightGCN 仍只运行一次；各配对检验仅 n=3、未校正且功效很低，不能据此宣布统计显著。"
-    "但复核结果已足以否定“DiffRec 在 Grocery 全面占优”，报告与 README 据此修订。",
-    "- 消融是单因素、单种子的因果方向检查，不等价于多种子显著性检验或完整超参数网格。",
-    "- `robustness.json` 保留全部种子原始值与差值；报告 DOCX/PDF、`summary.json`、CSV 和本文件由同一批",
-    "  日志生成，若手改过报告需重新运行报告脚本而非直接改表格。",
-    "",
-    "## 6. 复算",
+    "## 8. 复算",
     "",
     "```powershell",
     ".\\.venv\\Scripts\\python.exe scripts\\run_experiments.py --suite ablations",
+    ".\\.venv\\Scripts\\python.exe scripts\\run_experiments.py --suite sensitivity",
     ".\\.venv\\Scripts\\python.exe scripts\\summarize_results.py",
     ".\\.venv\\Scripts\\python.exe scripts\\analyze_robustness.py",
+    ".\\.venv\\Scripts\\python.exe scripts\\export_per_user_metrics.py",
+    ".\\.venv\\Scripts\\python.exe scripts\\analyze_user_significance.py",
     ".\\.venv\\Scripts\\python.exe scripts\\make_figures.py",
     ".\\.venv\\Scripts\\python.exe scripts\\build_results_md.py",
     "```",

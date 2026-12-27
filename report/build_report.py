@@ -28,6 +28,8 @@ DATA = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
 ROW = {item["name"]: item for item in DATA}
 ROB_PATH = RESULTS / "robustness.json"
 ROB = json.loads(ROB_PATH.read_text(encoding="utf-8"))
+US_PATH = RESULTS / "user_significance.json"
+US = json.loads(US_PATH.read_text(encoding="utf-8"))
 TEXT_LOG = []
 
 
@@ -169,7 +171,8 @@ def caption(text, before=3, after=7):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(before)
     p.paragraph_format.space_after = Pt(after)
-    p.paragraph_format.keep_with_next = False
+    # A table or figure caption must stay on the same page as its object.
+    p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     set_cn_font(r, size=10, bold=False, color=(60, 60, 60))
 
@@ -181,6 +184,10 @@ def add_table(headers, rows, widths, caption_text=None, font_size=9.6, aligns=No
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.style = "Table Grid"
     table.autofit = False
+    # python-docx creates equal grid columns by default.  LibreOffice honours
+    # w:tblGrid rather than only per-cell widths, so set both representations.
+    for idx, width in enumerate(widths):
+        table.columns[idx].width = Cm(width)
     hdr = table.rows[0]
     repeat_header(hdr)
     for idx, value in enumerate(headers):
@@ -217,6 +224,14 @@ def add_table(headers, rows, widths, caption_text=None, font_size=9.6, aligns=No
     for row in table.rows:
         for idx, c in enumerate(row.cells):
             c.width = Cm(widths[idx])
+    # Keep a compact results table on one page instead of orphaning a few
+    # body rows at the bottom of the preceding page.
+    for row in table.rows[:-1]:
+        trpr = row._tr.get_or_add_trPr()
+        trpr.append(OxmlElement("w:cantSplit"))
+        for c in row.cells:
+            for paragraph in c.paragraphs:
+                paragraph.paragraph_format.keep_with_next = True
     if note:
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(1)
@@ -334,14 +349,15 @@ ml = "diffrec_ml1m_t5"
 gr = "diffrec_grocery_t5"
 ml_seeds = ROB["seeds"]["ml1m"]
 gr_seeds = ROB["seeds"]["grocery"]
+ext_abs = ROB["lightgcn_extension"]
 abstract = (
-    "本文在开源框架 ReChorus 中复现 SIGIR 2023 论文《Diffusion Recommender Model》的核心模型 DiffRec。该模型把用户交互视为二元向量，"
-    "用线性方差调度前向加噪，训练条件网络重建干净交互，并以信噪比重加权和损失驱动的重要性采样缓解时间步失衡；推理时从含历史信息的"
-    "起点确定性反向去噪，再对全部物品排序。我们在 MovieLens-1M 与 Grocery and Gourmet Food 上接入统一训练流程与全排序评测，"
-    "与 BPR-MF、LightGCN、MostPop 比较，并完成232项原实现数值核对、DiffRec三种子检验、可承受对照的同预算复核及重加权和噪声尺度消融。"
-    f"MovieLens-1M 的三种子测试 Recall@20 为 {pct(ml_seeds['metrics']['RECALL@20']['mean'])}±{100*ml_seeds['metrics']['RECALL@20']['std']:.2f} 个百分点，"
-    f"Grocery 为 {pct(gr_seeds['metrics']['RECALL@20']['mean'])}±{100*gr_seeds['metrics']['RECALL@20']['std']:.2f} 个百分点。"
-    "结果表明：MovieLens-1M上DiffRec重复均值高于BPR-MF，但Grocery上BPR-MF的Recall与NDCG均值及LightGCN的Recall均值反超，故不支持普遍优势。"
+    "本文在ReChorus中复现SIGIR 2023论文《Diffusion Recommender Model》的核心模型DiffRec：对二元交互向量线性加噪，训练条件去噪网络重建干净交互，"
+    "以信噪比重加权和重要性时间步采样优化，推理时从含历史信息的起点确定性反向重建并全排序。我们在MovieLens-1M与Grocery and Gourmet Food上"
+    "完成232项原实现数值核对、DiffRec三种子重复、BPR-MF/LightGCN同预算对照、逐用户配对检验、重加权与噪声尺度消融，并补做T与T′小扫描。"
+    f"MovieLens-1M三种子测试Recall@20为{pct(ml_seeds['metrics']['RECALL@20']['mean'])}±{100*ml_seeds['metrics']['RECALL@20']['std']:.2f}个百分点，Grocery为{pct(gr_seeds['metrics']['RECALL@20']['mean'])}±{100*gr_seeds['metrics']['RECALL@20']['std']:.2f}个百分点。"
+    "MovieLens-1M上DiffRec重复均值领先，主种子42的逐用户Holm校正后仅NDCG@20显著；Grocery上BPR-MF两项均值更高、LightGCN的Recall均值更高，故不支持普遍优势。"
+    f"对MovieLens-1M调参LightGCN续训100轮后，测试Recall@20由{pct(ext_abs['original']['test']['RECALL@20'])}提高到"
+    f"{pct(ext_abs['extension']['test']['RECALL@20'])}，仍略低于DiffRec主种子的15.36%，且该预算外检查只有单一种子。"
 )
 p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 p.paragraph_format.first_line_indent = Pt(23); p.paragraph_format.line_spacing = 1.5; p.paragraph_format.space_after = Pt(12)
@@ -355,17 +371,12 @@ doc.add_page_break()
 # ---------------------------------------------------------------- 1 background
 heading("1　任务背景与复现目标", 1)
 body(
-    "推荐系统从用户历史行为中估计候选物品偏好。以 BPR-MF 和 LightGCN 为代表的判别式方法把交互当作正负对或图上的信号，"
-    "通常为用户学习静态嵌入；其对交互分布本身的生成机制刻画有限。"
+    "推荐系统从历史交互估计用户偏好。BPR-MF与LightGCN等判别式方法把交互作为正负对或图上的信号，对交互分布本身的生成机制刻画有限。"
+    "DiffRec将去噪扩散用于协同过滤：把用户交互转为二元向量并逐步加噪，再学习按用户条件和时间步恢复干净交互，以多个较简单的回归子问题建模交互分布，避免GAN的对抗不稳定。"
 )
 body(
-    "DiffRec 将去噪扩散用于协同过滤：把用户交互转为向量并逐步加噪，再学习按用户条件和时间步恢复干净交互，从而以多个较简单的"
-    "回归子问题建模交互分布，避免 GAN 的对抗不稳定。本文关注三点：扩散训练与推理是否忠实于原实现，统一评测下是否具有竞争力，"
-    "以及实现改动、实验代价与结论边界能否被复核。"
-)
-body(
-    "宿主框架 ReChorus 以 reader、model、runner 分层并内置两份数据。我们将 DiffRec 注册到同一数据、随机种子、候选集和指标实现中，"
-    "使对照模型共享评测口径，也便于定位协议差异。"
+    "本文关注扩散训练与推理是否忠实于原实现、统一评测下是否具有竞争力，以及实现改动和结论边界能否复核。"
+    "宿主框架ReChorus以reader、model、runner分层并内置两份数据；我们把DiffRec接入同一数据、随机种子、候选集和指标实现，使对照共享评测口径。"
 )
 
 # ---------------------------------------------------------------- 2 algorithm
@@ -490,8 +501,8 @@ add_table(
     note="注：物品数按框架最大物品编号加 1 计（含未出现的编号占位）；训练交互数为去重后的用户—物品正样本。"
 )
 body(
-    "DiffRec 的主配置列于表 3-3。隐藏层维度 [200,600] 表示先去噪到 200 维再升到 600 维，丢弃率 0.5；损失使用 x_0 预测、重加权与"
-    "重要性采样，采样噪声关闭。两个数据集除噪声尺度、训练轮数与验证频率外共享结构，避免为每个数据集重新设计网络。"
+    "DiffRec主配置列于表3-3。隐藏层[200,600]表示先去噪到200维再升到600维，丢弃率0.5；时间步嵌入维度10，损失用x_0预测、重加权与"
+    "重要性采样。主实验采样步数T′=0且关闭采样噪声；两数据集除噪声尺度、训练轮数和验证频率外共享结构。"
 )
 add_table(
     ["数据集", "T", "噪声尺度", "隐藏维度", "学习率/优化器", "批大小", "轮数/早停", "验证频率"],
@@ -503,26 +514,24 @@ add_table(
     aligns=["left", "center", "center", "center", "center", "center", "center", "center"]
 )
 body(
-    "对照算法均取自 ReChorus。BPR-MF 与 LightGCN 使用 BPR 成对损失，嵌入64维，每个正样本配1个负样本，并做同样的全排序。BPR-MF 在"
-    " MovieLens-1M 取 L2=1e−6、批1024、最多60轮，Grocery 最多80轮；LightGCN 使用3层传播，初始配置验证表现偏低，因此仅依据验证集"
-    "把 MovieLens-1M 的学习率/正则强度/批大小调为0.001/1e−8/2048、最多200轮、早停30，Grocery 保留0.005/1e−5/1024、最多60轮、早停10。"
-    "MostPop 不训练，只按训练集流行度排序。本文未复制原论文的采样负物品协议，绝对数值不应与论文表格逐项比较。"
+    "对照均取自ReChorus。BPR-MF与LightGCN用BPR成对损失、64维嵌入、每正样本1个负样本并做同样全排序。BPR-MF在MovieLens-1M取L2=1e−6、批1024、最多60轮，Grocery最多80轮；"
+    "LightGCN用3层传播，仅依据验证集把MovieLens-1M的学习率/正则强度/批大小调为0.001/1e−8/2048、最多200轮、早停30，Grocery保留0.005/1e−5/1024、最多60轮、早停10。"
+    "BPR-MF两数据集和Grocery LightGCN均补跑种子42/43/44；MovieLens-1M LightGCN最佳轮次训练约2.6小时，只保留单一种子。MostPop不训练、按流行度排序。本文未复制原论文的采样负物品协议，绝对数值不应与论文表格逐项比较。"
 )
 body(
     "还需说明数据与论文的边界：原论文在 Amazon-book、Yelp 与自行预处理的 MovieLens-1M 上评测，其 MovieLens-1M 版本含 5,949 个用户、2,810 个物品"
     "与 571,531 条训练交互；本文直接采用 ReChorus 内置的 MovieLens-1M 划分（6,040 个用户、3,707 个物品、988,129 条训练交互）与 Grocery 稀疏数据。"
-    "因此本文的定位是算法与工程复现：验证扩散目标、去噪网络、逆向推理和训练流程，并在同一宿主框架内做经验比较，而不是逐格复刻原论文三张主表。"
-    "原论文也系统搜索了 T、T′、噪声尺度与隐藏层；受课程作业计算预算限制，本文固定 T=5、T′=0 与 [200,600]，"
-    "补充三种子与有限单因素消融，把重点放在可核查的实现和统一比较上。"
+    "因此定位是算法与工程复现及统一框架内的经验比较，而非逐格复刻原论文三张主表。原论文系统搜索了T、T′、噪声尺度与隐藏层；受计算预算限制，"
+    "本文固定主配置T=5、T′=0与[200,600]，在正式主结果之外补做三种子、同预算对照、重加权/噪声消融、T∈{2,5,10}与T′∈{0,1,2}小扫描，"
+    "并检查MovieLens-1M LightGCN延长训练能否改变结论。"
 )
 
 # ---------------------------------------------------------------- 4 results
 heading("4　实验结果与分析", 1)
 body(
-    "所有数值由 scripts/summarize_results.py 从正式日志解析，模型只在验证集上选择。表4-1与表4-2报告主种子42的测试结果；"
-    "四项指标均以0至1的小数表示且越高越好。"
+    "所有数值来自正式日志的测试集全排序结果，模型仅在验证集选轮次。主表保留种子42，"
+    "重复性与同预算对照见表4-3、4-4；全部测试指标以百分数报告且越高越好。"
 )
-
 
 def make_rows(dataset_key):
     names = [("DiffRec（本文）", "diffrec_" + dataset_key + "_t5"), ("BPR-MF", "bprmf_" + dataset_key),
@@ -531,157 +540,138 @@ def make_rows(dataset_key):
     for label, key in names:
         rec = ROW[key]
         best_ep = rec["best_epoch"] if rec["best_epoch"] is not None else "—"
-        rows.append([label, num(rec["test"]["RECALL@10"]), num(rec["test"]["RECALL@20"]), num(rec["test"]["NDCG@10"]),
-                     num(rec["test"]["NDCG@20"]), str(best_ep)])
+        rows.append([label, pct(rec["test"]["RECALL@10"]), pct(rec["test"]["RECALL@20"]),
+                     pct(rec["test"]["NDCG@10"]), pct(rec["test"]["NDCG@20"]), str(best_ep)])
     return rows
 
-
 add_table(
     ["模型", "Recall@10", "Recall@20", "NDCG@10", "NDCG@20", "最佳轮次"],
-    make_rows("ml1m"), widths=[3.6, 2.5, 2.5, 2.4, 2.4, 2.2],
-    caption_text="表 4-1　MovieLens-1M 测试集上的全排序结果", font_size=9.3,
-    note="注：最佳轮次为按验证集 Recall@20 选择的检查点；MostPop 无需训练，最佳轮次以“—”表示。"
+    make_rows("ml1m"), widths=[3.5, 2.5, 2.5, 2.4, 2.4, 2.6],
+    caption_text="表 4-1　MovieLens-1M 测试集上的全排序结果（种子42，%）", font_size=9.3,
+    note="注：最佳轮次为按验证集 Recall@20 选择的检查点；MostPop 无需训练。"
 )
 add_table(
     ["模型", "Recall@10", "Recall@20", "NDCG@10", "NDCG@20", "最佳轮次"],
-    make_rows("grocery"), widths=[3.6, 2.5, 2.5, 2.4, 2.4, 2.2],
-    caption_text="表 4-2　Grocery and Gourmet Food 测试集上的全排序结果", font_size=9.3,
-    note="注：数值越高越好；加粗行为本文复现的 DiffRec，其余为同一框架实现的对照算法。"
+    make_rows("grocery"), widths=[3.5, 2.5, 2.5, 2.4, 2.4, 2.6],
+    caption_text="表 4-2　Grocery and Gourmet Food 测试集上的全排序结果（种子42，%）", font_size=9.3,
+    note="注：加粗行（首行）为本文复现的 DiffRec；其余为同一框架、同一候选协议下的对照。"
 )
 
-# Dynamic factual comparison.
-names = {"bprmf_ml1m": "BPR-MF", "lightgcn_ml1m": "LightGCN", "pop_ml1m": "MostPop",
-         "bprmf_grocery": "BPR-MF", "lightgcn_grocery": "LightGCN", "pop_grocery": "MostPop"}
 ml_baselines = ["bprmf_ml1m", "lightgcn_ml1m", "pop_ml1m"]
-gr_baselines = ["bprmf_grocery", "lightgcn_grocery", "pop_grocery"]
 ml_best = max(ml_baselines, key=lambda k: ROW[k]["test"]["RECALL@20"])
-gr_best = max(gr_baselines, key=lambda k: ROW[k]["test"]["RECALL@20"])
 ml_d = ROW[ml]["test"]; ml_b = ROW[ml_best]["test"]["RECALL@20"]
-gr_d = ROW[gr]["test"]; gr_b = ROW[gr_best]["test"]["RECALL@20"]
+gr_d = ROW[gr]["test"]
 ml_gap = 100 * (ml_d["RECALL@20"] - ml_b)
-gr_gap = 100 * (gr_d["RECALL@20"] - gr_b)
-if ml_gap >= 0:
-    ml_sentence = f"在 MovieLens-1M 上，DiffRec 的 Recall@20 为 {pct(ml_d['RECALL@20'])}，比最好的对照算法 {names[ml_best]} 高 {ml_gap:.2f} 个百分点"
-else:
-    ml_sentence = f"在 MovieLens-1M 上，DiffRec 的 Recall@20 为 {pct(ml_d['RECALL@20'])}，比最好的对照算法 {names[ml_best]} 低 {abs(ml_gap):.2f} 个百分点"
-if gr_gap >= 0:
-    gr_sentence = f"在 Grocery 上，其 Recall@20 为 {pct(gr_d['RECALL@20'])}，领先最好对照 {names[gr_best]} {gr_gap:.2f} 个百分点"
-else:
-    gr_sentence = f"在 Grocery 上，其 Recall@20 为 {pct(gr_d['RECALL@20'])}，比最好的对照 {names[gr_best]} 低 {abs(gr_gap):.2f} 个百分点"
-
-body(
-    f"先看总体排序。{ml_sentence}；{gr_sentence}。MovieLens-1M 上 DiffRec 的验证集 Recall@20 为 "
-    f"{pct(ROW[ml]['dev']['RECALL@20'])}、NDCG@20 为 {num(ROW[ml]['dev']['NDCG@20'])}，测试集对应为 "
-    f"{pct(ml_d['RECALL@20'])} 与 {num(ml_d['NDCG@20'])}；两者存在差距，说明留出测试仍是必要的泛化检查。"
-    f"Grocery 上验证 Recall@20 为 {pct(ROW[gr]['dev']['RECALL@20'])}，测试降至 {pct(gr_d['RECALL@20'])}；"
-    "该数据集更稀疏、长尾更明显，而留一法只给每个用户一条验证正例，单次估计的方差更大；验证分数不能完全代表另一条留出交互，因此需要同时观察测试集。"
-)
-body(
-    "Recall@20 度量前 20 个候选中命中目标的用户比例，NDCG@20 还给越靠前的命中更大权重，故同一模型的 NDCG 通常低于 Recall。"
-    "BPR-MF 只优化正负样本的成对间隔，DiffRec 则重建整条交互的条件期望；两者均不直接优化列表指标，所以 Recall 与 NDCG 的模型排序未必一致。"
-    "MostPop 不使用用户身份，在稠密数据上仍有命中率，却缺乏个性化能力。"
-)
+ml_names = {"bprmf_ml1m": "BPR-MF", "lightgcn_ml1m": "LightGCN", "pop_ml1m": "MostPop"}
 ml_all_best = all(ml_d[k] == max([ROW[n]["test"][k] for n in [ml] + ml_baselines]) for k in
                   ["RECALL@10", "RECALL@20", "NDCG@10", "NDCG@20"])
-gr_light = ROW["lightgcn_grocery"]["test"]
 if ml_all_best:
-    body(
-        f"细化到两个数据集，结论并不相同。MovieLens-1M 上 DiffRec 的 Recall@10、Recall@20、NDCG@10、NDCG@20 四个测试指标均为最高，"
-        f"相对次优 {names[ml_best]} 的 Recall@20 优势为 {ml_gap:.2f} 个百分点（约 {100 * ml_gap / (100 * ml_b):.1f}%）；"
-        "这是种子42的点估计，是否超出随机波动需结合表4-3与4-4判断。"
-    )
-ml_lg = ROW["lightgcn_ml1m"]
-body(
-    f"LightGCN 的 MovieLens-1M 配置仅依据验证集调整后，验证 Recall@20 由原弱配置的 0.0733 升至 "
-    f"{num(ml_lg['dev']['RECALL@20'])}，测试 Recall@20 为 {pct(ml_lg['test']['RECALL@20'])}、"
-    f"NDCG@20 为 {pct(ml_lg['test']['NDCG@20'])}；它已明显强于原配置，但在本主种子下仍低于 DiffRec。"
-    "这说明胜负依赖对照模型的训练预算，不能把未经充分训练的基线当作算法差距。"
+    ml_text = (f"MovieLens-1M上DiffRec四项指标均为最高：Recall@20={pct(ml_d['RECALL@20'])}、NDCG@20={pct(ml_d['NDCG@20'])}，"
+               f"比次优{ml_names[ml_best]}的Recall@20高{ml_gap:.2f}个百分点。")
+else:
+    ml_text = (f"MovieLens-1M上DiffRec的Recall@20为{pct(ml_d['RECALL@20'])}，"
+               f"与最强对照{ml_names[ml_best]}相差{ml_gap:+.2f}个百分点。")
+groc_text = (
+    f"Grocery上DiffRec的Recall@20/NDCG@20为{pct(gr_d['RECALL@20'])}/{pct(gr_d['NDCG@20'])}，"
+    f"低于BPR-MF的{pct(ROW['bprmf_grocery']['test']['RECALL@20'])}/{pct(ROW['bprmf_grocery']['test']['NDCG@20'])}；"
+    f"LightGCN的Recall@20={pct(ROW['lightgcn_grocery']['test']['RECALL@20'])}高于DiffRec，"
+    f"NDCG@20={pct(ROW['lightgcn_grocery']['test']['NDCG@20'])}则更低。"
 )
-gr_bpr_rep = ROB["baselines"]["grocery"]["bprmf"]
-gr_lg_rep = ROB["baselines"]["grocery"]["lightgcn"]
-gr_bpr_stat = gr_bpr_rep["metrics"]
-gr_lg_stat = gr_lg_rep["metrics"]
-body(
-    f"Grocery 上，种子42的 DiffRec 四项为 Recall@10={pct(gr_d['RECALL@10'])}、Recall@20={pct(gr_d['RECALL@20'])}、"
-    f"NDCG@10={pct(gr_d['NDCG@10'])}、NDCG@20={pct(gr_d['NDCG@20'])}。BPR-MF 四项均略高于该主种子；LightGCN 的 "
-    f"Recall@20={pct(gr_light['RECALL@20'])} 高于 DiffRec，而 NDCG@20={pct(gr_light['NDCG@20'])} 低于 DiffRec。"
-    f"但表4-4的三种子复核显示：BPR-MF 的 Recall@20/NDCG@20 均值为 {pct(gr_bpr_stat['RECALL@20']['mean'])}/"
-    f"{pct(gr_bpr_stat['NDCG@20']['mean'])}，均高于 DiffRec 的 {pct(ROB['seeds']['grocery']['metrics']['RECALL@20']['mean'])}/"
-    f"{pct(ROB['seeds']['grocery']['metrics']['NDCG@20']['mean'])}；LightGCN 的 Recall@20 均值为 "
-    f"{pct(gr_lg_stat['RECALL@20']['mean'])}，也高于 DiffRec，NDCG@20 均值 {pct(gr_lg_stat['NDCG@20']['mean'])} "
-    f"则低于 DiffRec {100 * (ROB['seeds']['grocery']['metrics']['NDCG@20']['mean'] - gr_lg_stat['NDCG@20']['mean']):.2f} 个百分点"
-    f"（名义 p={fmt_p(gr_lg_rep['paired_vs_diffrec']['NDCG@20']['p_two_sided'])}）。"
-    "因此种子42的 NDCG 点估计优势在重复均值下缩小且差异不稳；稀疏集上 DiffRec 的召回不及两个强判别基线，不能概括为全面占优。"
-)
+body(ml_text + groc_text + "因此单次训练的胜负已随数据集和指标变化，必须结合种子波动与逐用户统计判断。")
 
-# Robustness: three seeds (same structure/data/budget, different random seeds).
+# Three training seeds.
 seed_rows = []
 for dataset_key, dataset_label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
     seed_group = ROB["seeds"][dataset_key]
     assert seed_group["complete"], f"incomplete seeds for {dataset_key}"
     for metric_key, metric_label in (("RECALL@20", "Recall@20"), ("NDCG@20", "NDCG@20")):
         stat = seed_group["metrics"][metric_key]
-        seed_rows.append([
-            dataset_label, metric_label, *(pct(v) for v in stat["values"]),
-            pct(stat["mean"]), f"{100 * stat['std']:.2f}",
-        ])
+        seed_rows.append([dataset_label, metric_label, *(pct(v) for v in stat["values"]),
+                          pct(stat["mean"]), f"{100 * stat['std']:.2f}"])
 add_table(
     ["数据集", "指标", "种子42", "种子43", "种子44", "均值", "标准差/pp"],
-    seed_rows, widths=[2.8, 1.9, 1.9, 1.9, 1.9, 1.9, 1.9],
-    caption_text="表 4-3　DiffRec 在三个随机种子下的测试结果（标准差为样本标准差）",
-    font_size=9.0,
-    note="注：三个种子只改变初始化与噪声抽样；均值为算术均值，标准差的分母为 n−1。"
+    seed_rows, widths=[3.6, 1.8, 1.8, 1.8, 1.8, 1.8, 1.8],
+    caption_text="表 4-3　DiffRec 三种子的测试结果与样本标准差",
+    font_size=9.0, note="注：仅随机种子不同；均值与标准差描述训练波动，标准差分母为n−1。"
+)
+body(
+    f"MovieLens-1M与Grocery的Recall@20均值分别为{pct(ml_seeds['metrics']['RECALL@20']['mean'])}与"
+    f"{pct(gr_seeds['metrics']['RECALL@20']['mean'])}；Grocery的均值位于BPR-MF（{pct(ROB['baselines']['grocery']['bprmf']['metrics']['RECALL@20']['mean'])}）"
+    f"和LightGCN（{pct(ROB['baselines']['grocery']['lightgcn']['metrics']['RECALL@20']['mean'])}）之下。"
+    f"DiffRec的NDCG@20标准差在两数据集仅约{100*ml_seeds['metrics']['NDCG@20']['std']:.2f}与"
+    f"{100*gr_seeds['metrics']['NDCG@20']['std']:.2f}个百分点，但Recall的种子波动不可忽略，不能用单种子宣布领先。"
 )
 
-def seed_sentence(dataset_key, label):
-    stat = ROB["seeds"][dataset_key]["metrics"]
-    r = stat["RECALL@20"]; n = stat["NDCG@20"]
-    r_values = "、".join(pct(v) for v in r["values"])
-    return (f"{label} 三种子 Recall@20 依次为 {r_values}，均值 {pct(r['mean'])}、标准差 {100*r['std']:.2f} 个百分点；"
-            f"NDCG@20 均值 {pct(n['mean'])}、标准差 {100*n['std']:.2f} 个百分点")
-
-body(seed_sentence("ml1m", "MovieLens-1M") + "。" + seed_sentence("grocery", "Grocery") + "。"
-     "MovieLens-1M 的 Recall@20 极差大于 1 个样本标准差，而 NDCG@20 的标准差只有 0.02 个百分点；"
-     "Grocery 的 Recall@20、NDCG@20 标准差分别为约 0.13、0.07 个百分点。也就是说，重复性误差主要集中在两个数据集的 Recall@20，"
-     "NDCG 的点估计更稳定；单种子表仍只是点估计，不能据此断言显著领先。")
-
-# Baseline repeats: affordable groups get the same seeds 42/43/44 as DiffRec.
+# Same-budget baseline seed repeats.
 baseline_rows = []
 for dataset_key, dataset_label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
     for model_key, model_label in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
         group = ROB["baselines"][dataset_key][model_key]
         if not group["complete"]:
             continue
-        r = group["metrics"]["RECALL@20"]
-        n = group["metrics"]["NDCG@20"]
-        pr = group["paired_vs_diffrec"]["RECALL@20"]
-        pn = group["paired_vs_diffrec"]["NDCG@20"]
+        r = group["metrics"]["RECALL@20"]; n = group["metrics"]["NDCG@20"]
+        dr = group["mean_difference_pp_vs_diffrec"]["RECALL@20"]
+        dn = group["mean_difference_pp_vs_diffrec"]["NDCG@20"]
         baseline_rows.append([
-            dataset_label, model_label,
-            f"{pct(r['mean'])}±{100*r['std']:.2f}", f"{pct(n['mean'])}±{100*n['std']:.2f}",
-            f"{pr['mean_difference_pp']:+.2f}", fmt_p(pr["p_two_sided"]),
-            f"{pn['mean_difference_pp']:+.2f}", fmt_p(pn["p_two_sided"]),
+            dataset_label, model_label, f"{pct(r['mean'])}±{100*r['std']:.2f}",
+            f"{pct(n['mean'])}±{100*n['std']:.2f}", f"{dr:+.2f}", f"{dn:+.2f}",
         ])
-baseline_widths = [2.8, 1.5, 2.75, 2.75, 1.5, 1.5, 1.5, 1.5]
+baseline_widths = [2.8, 1.7, 3.1, 3.1, 1.7, 1.7]
 baseline_table = add_table(
-    ["数据集", "对照", "R@20均值±标准差", "N@20均值±标准差", "ΔR/pp", "p_R", "ΔN/pp", "p_N"],
+    ["数据集", "对照", "R@20均值±sd", "N@20均值±sd", "ΔR/pp", "ΔN/pp"],
     baseline_rows, widths=baseline_widths,
-    caption_text="表 4-4　强基线三种子复核及与 DiffRec 的同种子差",
-    font_size=8.4,
-    note="注：数值为测试百分数；Δ=DiffRec−对照，正数表示 DiffRec 更高；p 为未校正的双侧配对 t 检验（n=3），仅作探索。"
+    caption_text="表 4-4　可承受强基线的三种子复核（与DiffRec同种子42/43/44）",
+    font_size=8.8,
+    note="注：数值为测试百分数，sd为样本标准差/百分点；Δ为DiffRec三种子均值减对照三种子均值。"
 )
-# python-docx writes cell widths, but the OOXML grid can retain equal defaults.
-# Pin this wide table's actual grid so a long dataset label is not split and no cell overflows.
 for col_index, col_width in enumerate(baseline_widths):
     baseline_table.columns[col_index].width = Cm(col_width)
+gr_bpr = ROB["baselines"]["grocery"]["bprmf"]
+gr_lg = ROB["baselines"]["grocery"]["lightgcn"]
 body(
-    "表4-4显示：BPR-MF在两数据集与Grocery LightGCN均完成同预算三种子。MovieLens-1M上DiffRec重复均值高于BPR-MF；"
-    "但Grocery上BPR-MF两项均值及LightGCN的Recall均值超过DiffRec，LightGCN的NDCG差p=0.423。"
-    "三对配对t未校正、功效很低，p仅作探索，不能宣布显著；但这组复核足以否定Grocery上普遍占优，以下结论据此修订。"
-    "MovieLens-1M调参LightGCN单次约2.6小时，仍仅一种子。"
+    f"表4-4中MovieLens-1M的BPR-MF三种子Recall/NDCG均值为{pct(ROB['baselines']['ml1m']['bprmf']['metrics']['RECALL@20']['mean'])}/"
+    f"{pct(ROB['baselines']['ml1m']['bprmf']['metrics']['NDCG@20']['mean'])}，低于DiffRec约"
+    f"{ROB['baselines']['ml1m']['bprmf']['mean_difference_pp_vs_diffrec']['RECALL@20']:.2f}/{ROB['baselines']['ml1m']['bprmf']['mean_difference_pp_vs_diffrec']['NDCG@20']:.2f}个百分点，"
+    f"方向与种子42一致。Grocery上DiffRec相对BPR-MF的Recall/NDCG差为"
+    f"{gr_bpr['mean_difference_pp_vs_diffrec']['RECALL@20']:+.2f}/{gr_bpr['mean_difference_pp_vs_diffrec']['NDCG@20']:+.2f}个百分点，"
+    f"相对LightGCN为{gr_lg['mean_difference_pp_vs_diffrec']['RECALL@20']:+.2f}/{gr_lg['mean_difference_pp_vs_diffrec']['NDCG@20']:+.2f}个百分点。"
+    f"MovieLens-1M调参LightGCN只训练一次（Recall@20={pct(ROW['lightgcn_ml1m']['test']['RECALL@20'])}），不能把该单次值当作第二种子的统计重复；"
+    "但Grocery上两种强基线的复核已足以否定DiffRec稀疏集全面占优。"
 )
 
-# One-factor ablations with the seed-42 main configuration as reference.
+# User-level paired inference. No seed-level t-test is used (n=3 is too small).
+us_rows = []
+for dataset_key, dataset_label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
+    for model_key, model_label in (("bprmf", "BPR-MF"), ("lightgcn", "LightGCN")):
+        comp = US["comparisons"][dataset_key].get(model_key)
+        if not comp:
+            continue
+        for metric_key, metric_label in (("RECALL@20", "R@20"), ("NDCG@20", "N@20")):
+            st = comp["seeds"]["42"][metric_key]
+            if metric_key == "RECALL@20":
+                pos, neg = st["diffrec_only_hits"], st["baseline_only_hits"]
+            else:
+                pos, neg = st["positive_users"], st["negative_users"]
+            ci = st["ci95_pp"]
+            us_rows.append([
+                dataset_label, model_label, metric_label, f"{st['mean_difference_pp']:+.2f}",
+                f"{ci[0]:+.2f},{ci[1]:+.2f}", f"{pos}/{neg}", fmt_p(st["p_two_sided"]),
+                fmt_p(st["p_holm_six_primary"]),
+            ])
+add_table(
+    ["数据集", "对照", "指标", "均值差/pp", "95%CI/pp", "正/负用户", "p", "Holm p"],
+    us_rows, widths=[3.0, 1.95, 1.2, 1.55, 2.4, 1.85, 1.5, 1.65],
+    caption_text="表 4-5　主种子42逐用户配对检验（正差=DiffRec更好）", font_size=8.0,
+    note="注：Recall用精确McNemar检验不一致命中对；NDCG用双侧Wilcoxon符号秩（零差舍弃）。Holm覆盖6个主比较；CI为均值差的近似95%正态区间。"
+)
+body(
+    "逐用户统计回答了“少数用户拉动均值还是普遍变化”。表4-5中，MovieLens-1M上BPR-MF的Recall差为+0.94个百分点，原始p=0.0269但Holm校正后0.0807；"
+    "其NDCG差+0.46个百分点，Holm p=0.0295。在43/44上Recall差仍为+1.94/+1.19个百分点，方向一致，但主种子Recall不能称作经多重校正显著。"
+    "Grocery上BPR-MF的Recall差−0.72个百分点（Holm p=0.0014）、LightGCN的Recall差−0.57个百分点（Holm p=0.0295）显著；"
+    "而两个NDCG差的Holm p分别为0.1177与0.5917。也就是说，显著项全部是小到中等效应且方向有利有弊，不能简写为“所有指标p<0.001”。"
+)
+
+# One-factor ablations.
 robust_rows = []
 for dataset_key, dataset_label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocery")):
     group = ROB["ablations"][dataset_key]
@@ -699,87 +689,128 @@ for dataset_key, dataset_label in (("ml1m", "MovieLens-1M"), ("grocery", "Grocer
             f"{item['delta_pp_vs_main']['NDCG@20']:+.2f}",
         ])
 add_table(
-    ["数据集", "设定", "最佳轮次", "Recall@20", "NDCG@20", "ΔR@20/pp", "ΔN@20/pp"],
-    robust_rows, widths=[2.7, 2.6, 1.5, 1.9, 1.9, 2.2, 2.2],
-    caption_text="表 4-5　DiffRec 单因素消融与噪声尺度敏感性（种子 42）",
+    ["数据集", "设定", "最佳轮次", "Recall@20", "NDCG@20", "ΔR/pp", "ΔN/pp"],
+    robust_rows, widths=[2.65, 3.4, 1.5, 1.8, 1.8, 1.95, 1.95],
+    caption_text="表 4-6　DiffRec 单因素消融与噪声尺度敏感性（种子42，%）",
     font_size=8.8,
-    note="注：关闭重加权即 reweight=0，其余结构、学习率、预算与重要性采样设置不变；Δ为相对同数据集主配置的百分点差，正数为提升。"
+    note="注：关闭重加权即reweight=0，其余结构和预算不变；Δ为相对同数据集主配置的百分点差，正数为提升。"
 )
 def ab_item(dataset_key, factor, value=None):
     for item in ROB["ablations"][dataset_key]["variants"]:
         if item["factor"] == factor and (value is None or abs(float(item["value"]) - value) < 1e-12):
             return item
     raise KeyError((dataset_key, factor, value))
+rw_ml = ab_item("ml1m", "reweight"); rw_gr = ab_item("grocery", "reweight")
+ml_noise_low = ab_item("ml1m", "noise_scale", 0.001); ml_noise_high = ab_item("ml1m", "noise_scale", 0.1)
+gr_noise_low = ab_item("grocery", "noise_scale", 0.001); gr_noise_high = ab_item("grocery", "noise_scale", 0.01)
+body(
+    f"关闭重加权后，MovieLens-1M的Recall/NDCG变化为{rw_ml['delta_pp_vs_main']['RECALL@20']:+.2f}/{rw_ml['delta_pp_vs_main']['NDCG@20']:+.2f}个百分点，"
+    f"Grocery为{rw_gr['delta_pp_vs_main']['RECALL@20']:+.2f}/{rw_gr['delta_pp_vs_main']['NDCG@20']:+.2f}个百分点：同种子同预算下，重加权没有带来可测收益。"
+    f"噪声尺度则强且非单调：MovieLens-1M由0.01降到0.001时Recall/NDCG变化{ml_noise_low['delta_pp_vs_main']['RECALL@20']:+.2f}/"
+    f"{ml_noise_low['delta_pp_vs_main']['NDCG@20']:+.2f}，升到0.1时为{ml_noise_high['delta_pp_vs_main']['RECALL@20']:+.2f}/{ml_noise_high['delta_pp_vs_main']['NDCG@20']:+.2f}；"
+    f"Grocery相对主配置0.0001在0.001/0.01处的Recall变化为{gr_noise_low['delta_pp_vs_main']['RECALL@20']:+.2f}/{gr_noise_high['delta_pp_vs_main']['RECALL@20']:+.2f}个百分点。"
+    "这些是验证选参后的事后消融，不用更优消融点替换预先登记的主配置。"
+)
 
-rw_ml = ab_item("ml1m", "reweight")
-rw_gr = ab_item("grocery", "reweight")
-body(
-    f"表4-5把“重加权是否有用”和“噪声尺度是否敏感”变成可复核的对照。关闭重加权后，MovieLens-1M 的 Recall@20 "
-    f"为 {pct(rw_ml['test']['RECALL@20'])}（{rw_ml['delta_pp_vs_main']['RECALL@20']:+.2f} pp）、NDCG@20 为 "
-    f"{pct(rw_ml['test']['NDCG@20'])}（{rw_ml['delta_pp_vs_main']['NDCG@20']:+.2f} pp）；Grocery 的对应变化为 "
-    f"{rw_gr['delta_pp_vs_main']['RECALL@20']:+.2f}、{rw_gr['delta_pp_vs_main']['NDCG@20']:+.2f} 个百分点。"
-    "也就是说，在相同种子、结构和训练预算下，重加权对测试排序几乎没有可测收益，不能把论文中的机制本身当作性能增益的证据。"
-)
-ml_noise_low = ab_item("ml1m", "noise_scale", 0.001)
-ml_noise_high = ab_item("ml1m", "noise_scale", 0.1)
-gr_noise_low = ab_item("grocery", "noise_scale", 0.001)
-gr_noise_high = ab_item("grocery", "noise_scale", 0.01)
-body(
-    f"噪声尺度的影响更明显且非单调。MovieLens-1M 主配置 0.01 的 Recall@20/NDCG@20 为 "
-    f"{pct(ROW[ml]['test']['RECALL@20'])}/{pct(ROW[ml]['test']['NDCG@20'])}；降到 0.001 后为 "
-    f"{pct(ml_noise_low['test']['RECALL@20'])}/{pct(ml_noise_low['test']['NDCG@20'])}"
-    f"（{ml_noise_low['delta_pp_vs_main']['RECALL@20']:+.2f}/{ml_noise_low['delta_pp_vs_main']['NDCG@20']:+.2f} pp），"
-    f"升到 0.1 后为 {pct(ml_noise_high['test']['RECALL@20'])}/{pct(ml_noise_high['test']['NDCG@20'])}"
-    f"（{ml_noise_high['delta_pp_vs_main']['RECALL@20']:+.2f}/{ml_noise_high['delta_pp_vs_main']['NDCG@20']:+.2f} pp）。"
-    f"Grocery 主配置 0.0001；降到 0.001 时两项变化为 {gr_noise_low['delta_pp_vs_main']['RECALL@20']:+.2f}/"
-    f"{gr_noise_low['delta_pp_vs_main']['NDCG@20']:+.2f} pp，升到 0.01 时为 "
-    f"{gr_noise_high['delta_pp_vs_main']['RECALL@20']:+.2f}/{gr_noise_high['delta_pp_vs_main']['NDCG@20']:+.2f} pp。"
-    "主配置是预先登记的协议基线，三种子也只针对该配置；更好的消融点不事后替换主结果，以免用测试集挑配置。"
-)
+# T and T-prime small sensitivity scan plus a separate LightGCN convergence check.
+sens_items = ROB.get("sensitivity", {}).get("items", [])
+if sens_items:
+    sens_rows = []
+    for item in sens_items:
+        label = ("T=" if item["factor"] == "T" else "T′=") + str(item["value"])
+        train_label = "重训" if item["train"] else "复用"
+        best_display = str(item["best_epoch"]) if item["best_epoch"] is not None else "—"
+        sens_rows.append([
+            label, train_label, best_display, pct(item["dev"]["RECALL@20"]),
+            pct(item["test"]["RECALL@20"]), f"{item['delta_pp_vs_main']['RECALL@20']:+.2f}",
+            pct(item["test"]["NDCG@20"]), f"{item['delta_pp_vs_main']['NDCG@20']:+.2f}",
+        ])
+    add_table(
+        ["设定", "权重", "最佳轮次", "Dev R@20", "Test R@20", "ΔR/pp", "Test N@20", "ΔN/pp"],
+        sens_rows, widths=[1.5, 1.1, 1.75, 1.8, 1.8, 1.5, 1.8, 1.5],
+        caption_text="表 4-7　MovieLens-1M上 T 与 T′ 的小扫描（种子42，%）",
+        font_size=8.6,
+        note="注：T′非零时仅复用主模型checkpoint改变推理起点与逆链；T变化会改变调度和权重，故重训并从验证选轮次。"
+    )
+    def sens_value(factor, value):
+        return next(i for i in sens_items if i["factor"] == factor and float(i["value"]) == value)
+    s_t2, s_t10 = sens_value("T", 2.0), sens_value("T", 10.0)
+    s_tp1, s_tp2 = sens_value("T_prime", 1.0), sens_value("T_prime", 2.0)
+    body(
+        f"表4-7显示，重训T=2的Recall/NDCG为{pct(s_t2['test']['RECALL@20'])}/{pct(s_t2['test']['NDCG@20'])}，"
+        f"T=10为{pct(s_t10['test']['RECALL@20'])}/{pct(s_t10['test']['NDCG@20'])}；主配置T=5为{pct(ml_d['RECALL@20'])}/{pct(ml_d['NDCG@20'])}。"
+        f"复用同一checkpoint时，T′=1/2的Recall变化为{s_tp1['delta_pp_vs_main']['RECALL@20']:+.2f}/{s_tp2['delta_pp_vs_main']['RECALL@20']:+.2f}个百分点，"
+        f"NDCG变化为{s_tp1['delta_pp_vs_main']['NDCG@20']:+.2f}/{s_tp2['delta_pp_vs_main']['NDCG@20']:+.2f}个百分点。"
+        "这些点不能替代完整网格，但显示T、T′不是与结果无关的实现细节。"
+    )
+ext = ROB.get("lightgcn_extension")
+if ext:
+    ext_best = ext["extension"]["best_epoch"]
+    ext_orig_best = ext["original"]["best_epoch"]
+    ext_text = (
+        f"另一项针对LightGCN收敛性的检查从MovieLens-1M第{ext_orig_best}轮最佳检查点热启动，"
+        f"同种子42再训100轮（不当作第四种子），验证Recall@20由{pct(ext['original']['dev']['RECALL@20'])}升至"
+        f"{pct(ext['extension']['dev']['RECALL@20'])}，续训第{ext_best}轮在测试上得到"
+        f"R@20={pct(ext['extension']['test']['RECALL@20'])}、N@20={pct(ext['extension']['test']['NDCG@20'])}，"
+        f"较原值提高{ext['delta_pp_vs_original']['RECALL@20']:.2f}/{ext['delta_pp_vs_original']['NDCG@20']:.2f}个百分点。"
+        "结果仍略低于DiffRec主种子的15.36%/6.01%，但说明原调参LightGCN欠拟合，竞争结论依赖训练预算；"
+        "此单轨迹不并入三种子均值。"
+    )
+    body(ext_text)
 
 # Figures (generated separately from the same logs).
-if (FIG / "fig_training_curves.png").exists():
-    add_figure("fig_training_curves.png", "图 4-1　MovieLens-1M 验证集 Recall@20 随训练轮次变化（同种子、同数据划分）")
-if (FIG / "fig_test_bars.png").exists():
-    add_figure("fig_test_bars.png", "图 4-2　两个数据集测试集 Recall@20 与 NDCG@20 对比")
-if (FIG / "fig_schedules.png").exists():
-    add_figure("fig_schedules.png", "图 4-3　T=5 时线性方差表的累计保留信号 ᾱₜ 与信噪比权重 wₜ")
-if (FIG / "fig_robustness.png").exists():
-    add_figure("fig_robustness.png", "图 4-4　DiffRec 三种子标准差与单因素消融、噪声尺度的测试 Recall@20 变化")
+for fname, cap in [
+    ("fig_training_curves.png", "图 4-1　MovieLens-1M 验证集 Recall@20 随轮次变化"),
+    ("fig_test_bars.png", "图 4-2　两个数据集测试集 Recall@20 与 NDCG@20 对比"),
+    ("fig_schedules.png", "图 4-3　T=5 线性方差调度下的累计保留信号与重加权"),
+    ("fig_robustness.png", "图 4-4　DiffRec 三种子波动、消融与噪声尺度变化"),
+    ("fig_sensitivity.png", "图 4-5　MovieLens-1M 上 T 与 T′ 的测试结果小扫描"),
+]:
+    if (FIG / fname).exists():
+        add_figure(fname, cap)
 
 body(
-    "图 4-1 展示 MovieLens-1M 的验证轨迹。本文按验证 Recall@20 保存最佳检查点，而非机械使用最后一轮；BPR-MF、LightGCN 与 DiffRec 的最佳轮次"
-    "不同，说明早停耐心和验证频率会影响选中模型。DiffRec 每轮要经隐藏层重建整条交互向量，单轮通常比 BPR-MF 的嵌入查表更昂贵；"
-    "墙钟又受并发调度影响，因此报告只保留最佳轮次解释训练预算，不把耗时当作算法效率证据。"
-)
-body(
-    "边界仍须说明。第一，DiffRec 以 x_0 回归损失训练却以下游 Top-K 指标评测，确定性的条件均值可能过度平滑。第二，"
-    "Grocery 主配置使用较小噪声尺度 0.0001；表4-5只检查有限邻域，未做完整网格搜索。第三，MovieLens-1M 的调参 LightGCN "
-    "仍只有一个随机种子；消融只做单种子单因素，补做的三组基线配对仅三对、未校正且功效很低。因此结论是同一框架、评测与"
-    "有限预算下的经验观察，不是算法优劣的终局判断。"
+    "边界是结论的一部分。第一，DiffRec以x_0回归训练却用Top-K评测，确定性后验均值可能过度平滑；这是任务目标错位而非实现缺陷。"
+    "第二，MovieLens-1M的调参LightGCN只有单一种子；虽然预算外再训100轮把测试Recall@20提高到15.07%，"
+    "差距缩小但未超过DiffRec，不能据此断言任意训练预算下的优劣；T与T′仅做少量相邻点，未系统搜索隐藏层、噪声尺度或采样时刻数。"
+    "第三，Grocery的最优噪声尺度明显更小，说明不同数据密度不能用同一个尺度外推；本文对Grocery主配置也只做单因素邻域，未做网格。"
+    "因此本文报告的是同框架、同候选协议与有限预算下的经验观察，既不能证明DiffRec普遍优越，也不能据此否定扩散模型的潜力。"
 )
 
-# ---------------------------------------------------------------- 5 conclusion
-heading("5　结论、复现体会与分工", 1)
+# ---------------------------------------------------------------- 5 conclusion and improvements
+heading("5　复现发现、改进建议与结论", 1)
+heading("5.1　复现中确认的发现与已做改进", 2)
 body(
-    "本文完成了 DiffRec 在 ReChorus 中的端到端复现：从线性方差表、闭式前向加噪、x_0 条件去噪网络、重加权变分目标、重要性时间步采样，到"
-    "确定性逆向重建与全排序测试。扩散模块与原作者实现逐项数值对齐，正式训练在两个真实推荐数据集上完成，并与 BPR-MF、LightGCN、MostPop 在"
-    "统一划分、评测与主种子下比较，并补做重复性检验。结果表明，生成式扩散路线在 MovieLens-1M 上重复均值高于BPR-MF，但更强的调参LightGCN仍只有单个种子；"
-    "在更稀疏的 Grocery 上，DiffRec的Recall@20均值低于BPR-MF与LightGCN，两项指标均值均低于BPR-MF，仅NDCG@20均值略高于LightGCN且差异不稳。"
-    "其收益取决于数据密度、噪声尺度、训练预算和评测协议，不能概括为普遍优于判别模型。"
+    "在实现层面，本文确认扩散前向、后验均值、x_0/ε损失、时间步采样和推理链能与原作者实现逐项对齐（232项，最大绝对误差0.0）。"
+    "更重要的发现来自比较协议：ReChorus的target-first列布局与额外的训练/验证/测试候选屏蔽会影响分数，故所有正式DiffRec均按统一严格协议重训；"
+    "同时修复了Recall别名、MostPop混合精度散射，以及LightGCN稀疏邻接矩阵未随模型迁到GPU的问题。这些改动让“能跑”变成“可与强基线公平比较”。"
 )
 body(
-    f"复现体会是：公式正确只是第一步，评测协议与证据强度同样决定结论。ReChorus 原生 target-first 候选、Recall 别名、不同模型的屏蔽集合，"
-    f"以及初始化和重加权等细节，都可能让比较失真。本轮把原有证据缺口推进为可复核的补充实验：MovieLens-1M 的 DiffRec 三种子 Recall@20 "
-    f"均值为 {pct(ROB['seeds']['ml1m']['metrics']['RECALL@20']['mean'])}、样本标准差 {100*ROB['seeds']['ml1m']['metrics']['RECALL@20']['std']:.2f} 个百分点，"
-    f"Grocery 对应为 {pct(ROB['seeds']['grocery']['metrics']['RECALL@20']['mean'])}、{100*ROB['seeds']['grocery']['metrics']['RECALL@20']['std']:.2f} 个百分点；"
-    "BPR-MF两数据集与Grocery LightGCN的三seed复核补上了对照波动：Grocery上BPR-MF两项及LightGCN的Recall均值反超DiffRec，故不再保留稀疏集全面占优的表述。"
-    "重加权与噪声尺度的单因素对照列于表4-5。局限仍然存在：MovieLens-1M 的调参 LightGCN 仍只有一个种子，消融只做单种子单因素；"
-    "未系统搜索 T、隐藏层、采样时刻数等，也未逐表复刻论文。因此本文报告的是可审计的实测点估计与有限敏感性，而非显著性或普遍优劣的定论。"
+    "在算法证据层面，复现得到三点可操作的观察：（1）同种子同预算下，关闭重加权在本文两数据集上都没有可测收益，说明论文的机制收益不能直接当作实现增益；"
+    "（2）噪声尺度的影响大且非单调，稀疏集的已选尺度远小于稠密集，敏感度高于“调参细节”；（3）三种子与逐用户检验把原先“MovieLens-1M领先、Grocery也领先”的过度结论改写为有条件的差异——"
+    "MovieLens-1M重复均值较高，Grocery上BPR-MF两项均值及LightGCN的Recall均值反超。显著项必须按Holm校正后报告，不能用n=3的配对t或单种子点估计代替证据。"
+)
+heading("5.2　下一步可验证的改进设想（未纳入主结果）", 2)
+body(
+    "第一，密度自适应噪声：设用户训练交互数为d_u，全体用户中位数为m，主尺度为s，可先试s_u=s·clip((d_u+1)/(m+1),0.1,3)；"
+    "即稀疏用户用更小噪声、频繁用户用更大噪声，仍保持T=5与x_0目标不变。它只改前向调度，需在验证集按分位检查Recall@20是否改善，再用独立种子复验；"
+    "其动机是Grocery的最优噪声远低于MovieLens-1M，但该方向尚未在本文验证，不能写成既定改进。"
 )
 body(
-    "小组分工如下：梁嘉俊负责 DiffRec 的数学推导、GaussianDiffusion 与 DNN 去噪网络的实现及与原实现的数值一致性测试；杨皓程负责 ReChorus "
-    "数据流与 DiffRecRunner 适配、BPR-MF/LightGCN/MostPop 对照实验、全排序评测修复及结果核对；报告正文、图表和代码仓库由两人共同整理与审阅。"
+    "第二，面向稀疏召回的两路重排：仅当验证集确认DiffRec召回不足时，才把LightGCN用户内z分数与DiffRec分数按"
+    "score=(1−λ)·z_DiffRec+λ·z_LightGCN融合，λ∈{0.1,0.2,0.3}只在验证集选，测试集只用一次。该方案计算成本低、可审计，"
+    "但它属于混合推荐而非纯DiffRec，结果必须单列为扩展，不能混入主表；若验证集无增益则应停止而非继续调测试集。"
+)
+heading("5.3　结论与小组分工", 2)
+body(
+    "本文完成了DiffRec的端到端复现、统一评测和可复核的证据升级：同预算单次训练上MovieLens-1M四项最高，"
+    "对调参LightGCN追加预算后差距缩小而名次不变；Grocery上强判别基线反超；"
+    "重复均值与逐用户检验进一步表明胜负依指标和噪声尺度而定，不能用“普遍优于判别模型”概括。工程上可复用的产出是严格候选屏蔽的runner、232项数值对齐、"
+    "逐用户指标导出与Holm校正流程，以及记录负结果的实验配置。"
+)
+body(
+    "小组分工：梁嘉俊负责扩散数学推导、GaussianDiffusion与DNN实现及原实现数值一致性测试；杨皓程负责ReChorus数据流与DiffRecRunner适配、"
+    "BPR-MF/LightGCN/MostPop对照、统一全排序评测、逐用户指标导出与结果核对；报告正文、图表、代码和复核脚本由两人共同整理与审阅。"
 )
 
 # ---------------------------------------------------------------- references

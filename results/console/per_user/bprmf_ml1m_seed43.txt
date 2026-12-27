@@ -1,0 +1,43 @@
+Namespace(model_name='BPRMF', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:21:37 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | MovieLens_1M        
+ dropout            | 0                   
+ early_stop         | 12                  
+ emb_size           | 64                  
+ epoch              | 60                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-06               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 43                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/MovieLens_1M\BaseReader.pkl
+#params: 623872
+BPRMF(
+  (u_embeddings): Embedding(6041, 64)
+  (i_embeddings): Embedding(3707, 64)
+)
+Prepare dev:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare dev:  28%|██▊       | 1703/6040 [00:00<00:00, 13143.57it/s]Prepare dev:  55%|█████▌    | 3334/6040 [00:00<00:00, 14801.48it/s]Prepare dev:  83%|████████▎ | 4993/6040 [00:00<00:00, 15563.87it/s]                                                                   Prepare test:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare test:  28%|██▊       | 1715/6040 [00:00<00:00, 17148.71it/s]Prepare test:  60%|█████▉    | 3610/6040 [00:00<00:00, 18202.01it/s]Prepare test:  90%|█████████ | 5442/6040 [00:00<00:00, 18252.15it/s]                                                                    Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]                                                                                                    Test Before Training: (NDCG@10:0.0009,RECALL@10:0.0020,NDCG@20:0.0013,RECALL@20:0.0036)
+Load model from ../results/checkpoints/bprmf_ml1m_seed43.pt
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0416,RECALL@10:0.0849,NDCG@20:0.0571,RECALL@20:0.1469)
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0390,RECALL@10:0.0790,NDCG@20:0.0533,RECALL@20:0.1361)
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]                                                                                                    Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\bprmf_ml1m_seed43.npz; mean RECALL@20=0.13609272 NDCG@20=0.05328128
+
+--------------------------------------------- END: 2026-12-27 21:21:45 ---------------------------------------------

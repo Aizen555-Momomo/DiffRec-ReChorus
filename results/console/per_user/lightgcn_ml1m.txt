@@ -1,0 +1,52 @@
+Namespace(model_name='LightGCN', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:26:03 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 2048                
+ data_appendix      |                     
+ dataset            | MovieLens_1M        
+ dropout            | 0                   
+ early_stop         | 30                  
+ emb_size           | 64                  
+ epoch              | 200                 
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-08               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ n_layers           | 3                   
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 42                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/MovieLens_1M\BaseReader.pkl
+D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\src\models\general\LightGCN.py:136: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_new.cpp:256.)
+  i = torch.LongTensor([coo.row, coo.col])
+D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\src\models\general\LightGCN.py:138: UserWarning: torch.sparse.SparseTensor(indices, values, shape, *, device=) is deprecated.  Please use torch.sparse_coo_tensor(indices, values, shape, dtype=, device=). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_new.cpp:656.)
+  return torch.sparse.FloatTensor(i, v, coo.shape)
+#params: 623872
+LightGCN(
+  (encoder): LGCNEncoder(
+    (embedding_dict): ParameterDict(
+        (item_emb): Parameter containing: [torch.cuda.FloatTensor of size 3707x64 (cuda:0)]
+        (user_emb): Parameter containing: [torch.cuda.FloatTensor of size 6041x64 (cuda:0)]
+    )
+  )
+)
+Prepare dev:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare dev:  28%|██▊       | 1669/6040 [00:00<00:00, 14757.72it/s]Prepare dev:  60%|██████    | 3647/6040 [00:00<00:00, 17557.91it/s]Prepare dev:  92%|█████████▏| 5586/6040 [00:00<00:00, 18366.86it/s]                                                                   Prepare test:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare test:  32%|███▏      | 1935/6040 [00:00<00:00, 19317.09it/s]Prepare test:  66%|██████▌   | 3963/6040 [00:00<00:00, 19877.02it/s]Prepare test:  99%|█████████▊| 5951/6040 [00:00<00:00, 19745.06it/s]                                                                    Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]Predict:  67%|████████████████████████████████████▋                  | 8/12 [00:01<00:00,  7.90it/s]                                                                                                    Test Before Training: (NDCG@10:0.0015,RECALL@10:0.0036,NDCG@20:0.0024,RECALL@20:0.0073)
+Load model from ../results/checkpoints/lightgcn_ml1m.pt
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]Predict:  83%|█████████████████████████████████████████████         | 10/12 [00:01<00:00,  9.43it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0429,RECALL@10:0.0869,NDCG@20:0.0598,RECALL@20:0.1545)
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]Predict:  83%|█████████████████████████████████████████████         | 10/12 [00:01<00:00,  9.51it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0410,RECALL@10:0.0798,NDCG@20:0.0568,RECALL@20:0.1432)
+Predict:   0%|                                                               | 0/12 [00:00<?, ?it/s]Predict:  83%|█████████████████████████████████████████████         | 10/12 [00:01<00:00,  9.07it/s]                                                                                                    Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\lightgcn_ml1m.npz; mean RECALL@20=0.14321192 NDCG@20=0.05684419
+
+--------------------------------------------- END: 2026-12-27 21:26:53 ---------------------------------------------

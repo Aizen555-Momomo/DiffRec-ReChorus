@@ -1,0 +1,67 @@
+Namespace(model_name='DiffRec', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:19:28 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 512                 
+ data_appendix      |                     
+ dataset            | MovieLens_1M        
+ diff_dropout       | 0.5                 
+ diff_norm          | 0                   
+ dims               | [200,600]           
+ dropout            | 0                   
+ early_stop         | 15                  
+ emb_size           | 10                  
+ epoch              | 40                  
+ eval_batch_size    | 512                 
+ eval_every         | 1                   
+ gpu                | 0                   
+ l2                 | 0                   
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ mean_type          | x0                  
+ noise_max          | 0.005               
+ noise_min          | 0.0005              
+ noise_scale        | 0.01                
+ noise_schedule     | linear-var          
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | AdamW               
+ per_user_output    | ../results/per_us...
+ random_seed        | 43                  
+ reweight           | 1                   
+ sampling_noise     | 0                   
+ sampling_steps     | 0                   
+ save_final_results | 0                   
+ steps              | 5                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/MovieLens_1M\BaseReader.pkl
+#params: 4699617
+DiffRec(
+  (diffusion): GaussianDiffusion()
+  (denoiser): DNN(
+    (emb_layer): Linear(in_features=10, out_features=10, bias=True)
+    (in_layers): ModuleList(
+      (0): Linear(in_features=3717, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=200, bias=True)
+    )
+    (out_layers): ModuleList(
+      (0): Linear(in_features=200, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=3707, bias=True)
+    )
+    (drop): Dropout(p=0.5, inplace=False)
+  )
+)
+Prepare dev:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare dev:  25%|██▌       | 1537/6040 [00:00<00:00, 14166.24it/s]Prepare dev:  59%|█████▉    | 3570/6040 [00:00<00:00, 17666.43it/s]Prepare dev:  93%|█████████▎| 5593/6040 [00:00<00:00, 18809.38it/s]                                                                   Prepare test:   0%|          | 0/6040 [00:00<?, ?it/s]Prepare test:  34%|███▍      | 2042/6040 [00:00<00:00, 20414.71it/s]Prepare test:  68%|██████▊   | 4084/6040 [00:00<00:00, 18187.40it/s]Prepare test:  98%|█████████▊| 5919/6040 [00:00<00:00, 17239.28it/s]                                                                    Test Before Training: (NDCG@10:0.0022,RECALL@10:0.0048,NDCG@20:0.0026,RECALL@20:0.0066)
+Load model from ../results/checkpoints/diffrec_ml1m_t5_seed43.pt
+
+Dev  After Training: (NDCG@10:0.0480,RECALL@10:0.0962,NDCG@20:0.0662,RECALL@20:0.1685)
+
+Test After Training: (NDCG@10:0.0436,RECALL@10:0.0892,NDCG@20:0.0601,RECALL@20:0.1555)
+Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\diffrec_ml1m_t5_seed43.npz; mean RECALL@20=0.15546358 NDCG@20=0.06013010
+
+--------------------------------------------- END: 2026-12-27 21:19:35 ---------------------------------------------

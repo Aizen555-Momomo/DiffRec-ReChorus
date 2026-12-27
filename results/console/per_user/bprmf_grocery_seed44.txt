@@ -1,0 +1,43 @@
+Namespace(model_name='BPRMF', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:23:11 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 12                  
+ emb_size           | 64                  
+ epoch              | 80                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-06               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 44                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+#params: 1497344
+BPRMF(
+  (u_embeddings): Embedding(14682, 64)
+  (i_embeddings): Embedding(8714, 64)
+)
+Prepare dev:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare dev:   8%|▊         | 1103/14681 [00:00<00:01, 11025.88it/s]Prepare dev:  15%|█▌        | 2206/14681 [00:00<00:01, 10325.48it/s]Prepare dev:  22%|██▏       | 3242/14681 [00:00<00:01, 10315.41it/s]Prepare dev:  29%|██▉       | 4276/14681 [00:00<00:01, 10131.87it/s]Prepare dev:  36%|███▌      | 5306/14681 [00:00<00:00, 10158.02it/s]Prepare dev:  43%|████▎     | 6336/14681 [00:00<00:00, 10204.46it/s]Prepare dev:  50%|█████     | 7358/14681 [00:00<00:00, 9958.21it/s] Prepare dev:  57%|█████▋    | 8372/14681 [00:00<00:00, 10012.98it/s]Prepare dev:  64%|██████▍   | 9408/14681 [00:00<00:00, 10116.81it/s]Prepare dev:  71%|███████▏  | 10473/14681 [00:01<00:00, 10276.81it/s]Prepare dev:  78%|███████▊  | 11502/14681 [00:01<00:00, 10157.94it/s]Prepare dev:  85%|████████▌ | 12519/14681 [00:01<00:00, 10159.01it/s]Prepare dev:  92%|█████████▏| 13536/14681 [00:01<00:00, 9976.42it/s] Prepare dev:  99%|█████████▉| 14573/14681 [00:01<00:00, 10090.48it/s]                                                                     Prepare test:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare test:   7%|▋         | 1016/14681 [00:00<00:01, 10152.58it/s]Prepare test:  14%|█▍        | 2032/14681 [00:00<00:01, 9909.75it/s] Prepare test:  21%|██        | 3024/14681 [00:00<00:01, 9722.49it/s]Prepare test:  27%|██▋       | 3997/14681 [00:00<00:01, 9690.47it/s]Prepare test:  34%|███▍      | 4989/14681 [00:00<00:00, 9769.00it/s]Prepare test:  41%|████      | 5967/14681 [00:00<00:00, 9559.85it/s]Prepare test:  47%|████▋     | 6924/14681 [00:00<00:00, 9419.50it/s]Prepare test:  54%|█████▎    | 7867/14681 [00:00<00:00, 8702.58it/s]Prepare test:  60%|█████▉    | 8758/14681 [00:00<00:00, 8762.68it/s]Prepare test:  66%|██████▌   | 9642/14681 [00:01<00:00, 8318.60it/s]Prepare test:  72%|███████▏  | 10501/14681 [00:01<00:00, 8394.50it/s]Prepare test:  77%|███████▋  | 11347/14681 [00:01<00:00, 8408.33it/s]Prepare test:  84%|████████▍ | 12363/14681 [00:01<00:00, 8919.01it/s]Prepare test:  90%|█████████ | 13260/14681 [00:01<00:00, 8829.23it/s]Prepare test:  96%|█████████▋| 14147/14681 [00:01<00:00, 8794.46it/s]                                                                     Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  31%|█████████████████                                      | 9/29 [00:01<00:02,  8.38it/s]Predict:  66%|███████████████████████████████████▍                  | 19/29 [00:02<00:01,  8.83it/s]Predict: 100%|██████████████████████████████████████████████████████| 29/29 [00:03<00:00,  9.16it/s]                                                                                                    Test Before Training: (NDCG@10:0.0006,RECALL@10:0.0013,NDCG@20:0.0009,RECALL@20:0.0023)
+Load model from ../results/checkpoints/bprmf_grocery_seed44.pt
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  34%|██████████████████▌                                   | 10/29 [00:01<00:02,  9.49it/s]Predict:  69%|█████████████████████████████████████▏                | 20/29 [00:02<00:00,  9.54it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0281,RECALL@10:0.0552,NDCG@20:0.0354,RECALL@20:0.0843)
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  34%|██████████████████▌                                   | 10/29 [00:01<00:01,  9.72it/s]Predict:  69%|█████████████████████████████████████▏                | 20/29 [00:02<00:00,  9.69it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0196,RECALL@10:0.0368,NDCG@20:0.0251,RECALL@20:0.0586)
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  34%|██████████████████▌                                   | 10/29 [00:01<00:01,  9.56it/s]Predict:  69%|█████████████████████████████████████▏                | 20/29 [00:02<00:00,  9.52it/s]                                                                                                    Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\bprmf_grocery_seed44.npz; mean RECALL@20=0.05864723 NDCG@20=0.02512974
+
+--------------------------------------------- END: 2026-12-27 21:23:31 ---------------------------------------------

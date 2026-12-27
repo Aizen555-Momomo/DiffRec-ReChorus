@@ -1,0 +1,43 @@
+INFO:root:Namespace(model_name='BPRMF', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-27 21:21:20 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | MovieLens_1M        
+ dropout            | 0                   
+ early_stop         | 12                  
+ emb_size           | 64                  
+ epoch              | 60                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-06               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 42                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Load corpus from ../data/MovieLens_1M\BaseReader.pkl
+INFO:root:#params: 623872
+INFO:root:BPRMF(
+  (u_embeddings): Embedding(6041, 64)
+  (i_embeddings): Embedding(3707, 64)
+)
+INFO:root:Test Before Training: (NDCG@10:0.0005,RECALL@10:0.0013,NDCG@20:0.0016,RECALL@20:0.0055)
+INFO:root:Load model from ../results/checkpoints/bprmf_ml1m.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0416,RECALL@10:0.0858,NDCG@20:0.0573,RECALL@20:0.1483)
+INFO:root:
+Test After Training: (NDCG@10:0.0390,RECALL@10:0.0783,NDCG@20:0.0555,RECALL@20:0.1442)
+INFO:root:Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\bprmf_ml1m.npz; mean RECALL@20=0.14420530 NDCG@20=0.05546201
+INFO:root:
+--------------------------------------------- END: 2026-12-27 21:21:28 ---------------------------------------------

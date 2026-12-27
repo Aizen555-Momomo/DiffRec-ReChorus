@@ -1,0 +1,43 @@
+INFO:root:Namespace(model_name='BPRMF', model_mode='')
+INFO:root:--------------------------------------------- BEGIN: 2026-12-27 21:23:11 ---------------------------------------------
+INFO:root:
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 12                  
+ emb_size           | 64                  
+ epoch              | 80                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-06               
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 44                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+INFO:root:Device: cuda
+INFO:root:Load corpus from ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+INFO:root:#params: 1497344
+INFO:root:BPRMF(
+  (u_embeddings): Embedding(14682, 64)
+  (i_embeddings): Embedding(8714, 64)
+)
+INFO:root:Test Before Training: (NDCG@10:0.0006,RECALL@10:0.0013,NDCG@20:0.0009,RECALL@20:0.0023)
+INFO:root:Load model from ../results/checkpoints/bprmf_grocery_seed44.pt
+INFO:root:
+Dev  After Training: (NDCG@10:0.0281,RECALL@10:0.0552,NDCG@20:0.0354,RECALL@20:0.0843)
+INFO:root:
+Test After Training: (NDCG@10:0.0196,RECALL@10:0.0368,NDCG@20:0.0251,RECALL@20:0.0586)
+INFO:root:Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\bprmf_grocery_seed44.npz; mean RECALL@20=0.05864723 NDCG@20=0.02512974
+INFO:root:
+--------------------------------------------- END: 2026-12-27 21:23:31 ---------------------------------------------

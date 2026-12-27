@@ -19,9 +19,10 @@
 
 本次复现以 **DiffRec** 为对象，不包含论文中 L-DiffRec / T-DiffRec 等变体；主要设定为
 `steps=5, mean_type=x0, noise_schedule=linear-var, reweight=True, sampling_steps=0, sampling_noise=False`。
-正式实验除主种子 42 外，对 DiffRec 在两份数据上各补种子 43/44，并对 BPR-MF（两数据集）及
-Grocery LightGCN 补种子 43/44，作单因素重加权与噪声尺度消融；相关配置登记在
-`results/configs.json` 的 `ablations` 套件中；MovieLens-1M 调参 LightGCN 单次约 2.6 小时，仍只保留一种子。
+除主种子 42 外，对 DiffRec 在两份数据上各补种子 43/44，并对 BPR-MF（两数据集）及
+Grocery LightGCN 补种子 43/44；另做单因素重加权、噪声尺度、T 与 T′ 检查、逐用户配对检验，
+并对 MovieLens-1M 调参 LightGCN 的热启动续训作收敛性检查。配置分别登记在
+`results/configs.json` 的 `diffrec`、`baselines`、`ablations` 与 `sensitivity` 套件中。
 “数值等价”仅指固定随机种子后的高斯扩散/
 训练损失张量，不是论文报告指标或端到端训练曲线的等同。完整协议、公式与限制见
 [作业报告](作业报告_DiffRec复现.docx)，升级后的结果见 [复现结果](RESULTS.md)。
@@ -36,7 +37,8 @@ Grocery LightGCN 补种子 43/44，作单因素重加权与噪声尺度消融；
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-# 运行全部24个已登记实验（串行，避免全排序评测同时占用内存；耗时较长）
+# 运行全部已登记实验（串行，避免全排序评测同时占用内存；耗时较长）
+# 如需复跑升级阶段，可分别用 --suite ablations 和 --suite sensitivity
 .\.venv\Scripts\python.exe scripts\run_experiments.py --suite all
 
 # 只运行某一个实验；可逗号分隔多个名称
@@ -48,11 +50,18 @@ python -m venv .venv
 # 从（可追加的）日志读取每个实验最后一段正式运行，生成 results.csv / summary.json
 .\.venv\Scripts\python.exe scripts\summarize_results.py
 
-# 汇总多种子的均值/样本标准差、消融差值与完整基线组的探索性配对 t 检验，生成 results/robustness.json
+# 汇总多种子的均值/样本标准差、消融与 T/T′ 检查，生成 results/robustness.json
 .\.venv\Scripts\python.exe scripts\analyze_robustness.py
 
-# 重新生成全部曲线与稳健性图（先完成上面的汇总）
+# 导出种子 42 的逐用户 Recall/NDCG（用于配对检验），再生成 results/user_significance.json
+.\.venv\Scripts\python.exe scripts\export_per_user_metrics.py
+.\.venv\Scripts\python.exe scripts\analyze_user_significance.py
+
+# 重新生成全部曲线、稳健性与敏感性图（先完成上面的汇总）
 .\.venv\Scripts\python.exe scripts\make_figures.py
+
+# 从汇总自动生成 RESULTS.md（便于核对表格与原始数字）
+.\.venv\Scripts\python.exe scripts\build_results_md.py
 
 # 与原版 GaussianDiffusion 做逐张量 float32 数值对照
 .\.venv\Scripts\python.exe scripts\verify_equivalence.py
@@ -71,9 +80,9 @@ python report\build_report.py
 ```
 
 如需重建提交压缩包（自动排除权重、大体积重采样 CSV 与缓存），运行
-`python scripts\package_submission.py`。脚本会在上一级目录生成 ZIP 并检查必须项、损坏成员与
-禁止入包的大文件；它还会生成 SHA-256 校验值。若拿到实际公开仓库 URL 或小组编号，请同步更新
-报告末页的代码仓库链接与压缩包命名，再重新构建、打包。
+`python scripts\package_submission.py`。脚本会在作业根目录生成 ZIP，并检查必须项、损坏成员与
+禁止入包的大文件；它还会生成 SHA-256 校验值。为避免泄露或编造身份信息，报告与压缩包使用
+中性的复现名称，不写公开仓库 URL；若课程另行要求真实仓库地址，应在提交前由小组补充。
 
 ## 3. 数据与评测
 
@@ -95,9 +104,11 @@ MovieLens-1M 为 6040 用户、3707 物品、988129 条训练交互；Grocery �
    均值与样本标准差；MovieLens-1M 调参 LightGCN 仍为单个种子。使用验证集主指标早停并选择最优
    checkpoint；正式日志输出最佳 epoch 后的 test 指标。POP 不训练。
 
-正式汇总在 `results/results.csv`、`results/summary.json`，稳健性与消融聚合在
-`results/robustness.json`，曲线在 `results/curves.json`。可读的结果表与解读见 [RESULTS.md](RESULTS.md)。
-原始训练日志是 `results/logs/*.log`。`results/verification.json` 记录 232 个张量/标量检查
+正式汇总在 `results/results.csv`、`results/summary.json`，稳健性、消融、敏感性与续训聚合在
+`results/robustness.json`，逐用户检验在 `results/user_significance.json`，曲线在
+`results/curves.json`。可读的结果表与解读见 [RESULTS.md](RESULTS.md)。
+原始训练日志是 `results/logs/*.log`；种子 42 的逐用户指标导出在 `results/per_user/*.npz`
+（可由 `scripts/export_per_user_metrics.py` 从官方 checkpoint 重建）。`results/verification.json` 记录 232 个张量/标量检查
 （最大绝对误差应显示为 0.0，float32、容差 1e-6）。`reference/` 下保留了未经修改的参考
 `gaussian_diffusion.py`（仅用于对照，不是本实现的运行依赖），来源为本作业提供的
 DiffRec-main 压缩包，校验值见 `reference/README.md`。
@@ -129,6 +140,12 @@ CSV 重新训练。交付包中仍包含两份实际数据集的 train/dev/test 
 记录保留于 `results/logs/lightgcn_ml1m.log`。在更稀疏的 Grocery 主种子下，BPR-MF 四项最高，
 DiffRec 的 Recall@20 低于 BPR-MF 与 LightGCN，NDCG@20 高于 LightGCN。
 
+为检查该强基线是否只是训练不足，我们从 LightGCN 原最佳轮次热启动，再训练 100 轮（种子 42，
+验证集重新选轮次为续训第 47 轮）。验证 Recall@20 从 15.45% 提高到 15.91%，测试
+Recall@20/NDCG@20 从 14.32%/5.68% 提高到 **15.07%/5.87%**（+0.75/+0.19 个百分点）。
+续训缩小了差距，但测试两项仍略低于同表 DiffRec 的 15.36%/6.01%。这是**多花预算的单轨迹检查**，
+不能并入三种子均值或当作第四种子；它说明基线的强度依赖预算，主表结论应明确限定在各自登记的预算下。
+
 **三种子复核限定了上述结论。** MovieLens-1M 上 DiffRec 的 R@20/N@20 重复均值高于 BPR-MF；
 但 Grocery 上 BPR-MF 的 R@20/N@20 均值及 LightGCN 的 R@20 均值均反超 DiffRec，LightGCN 的
 NDCG@20 均值则略低、差异不稳。因此结果不支持“扩散模型普遍优于判别模型”，也不能称 DiffRec
@@ -143,7 +160,8 @@ NDCG@20 均值则略低、差异不稳。因此结果不支持“扩散模型普
 | MovieLens-1M | 15.26 ± 0.35 pp | 6.02 ± 0.02 pp |
 | Grocery & Gourmet Food | 5.31 ± 0.13 pp | 2.37 ± 0.07 pp |
 
-强基线也按同预算补至种子 42/43/44（MovieLens-1M 调参 LightGCN 单次约 2.6 小时，仍只有一种子）。
+强基线也按同预算补至种子 42/43/44（MovieLens-1M 调参 LightGCN 单次约 2.6 小时，另做 1.3 小时续训，
+仍只有一种子）。
 下表为测试均值±样本标准差；Δ=DiffRec−对照（正数表示 DiffRec 更高），名义 p 为未校正双侧配对 t
 检验（n=3、df=2），只作探索，不能据此宣布显著。逐种子分数与计算说明见 [RESULTS.md](RESULTS.md) 第 3 节。
 

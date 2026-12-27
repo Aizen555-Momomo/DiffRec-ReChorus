@@ -1,0 +1,67 @@
+Namespace(model_name='DiffRec', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:20:02 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 512                 
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ diff_dropout       | 0.5                 
+ diff_norm          | 0                   
+ dims               | [200,600]           
+ dropout            | 0                   
+ early_stop         | 8                   
+ emb_size           | 10                  
+ epoch              | 30                  
+ eval_batch_size    | 512                 
+ eval_every         | 2                   
+ gpu                | 0                   
+ l2                 | 0                   
+ lr                 | 0.001               
+ main_metric        | RECALL@20           
+ mean_type          | x0                  
+ noise_max          | 0.005               
+ noise_min          | 0.0005              
+ noise_scale        | 0.0001              
+ noise_schedule     | linear-var          
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | AdamW               
+ per_user_output    | ../results/per_us...
+ random_seed        | 42                  
+ reweight           | 1                   
+ sampling_noise     | 0                   
+ sampling_steps     | 0                   
+ save_final_results | 0                   
+ steps              | 5                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+#params: 10713024
+DiffRec(
+  (diffusion): GaussianDiffusion()
+  (denoiser): DNN(
+    (emb_layer): Linear(in_features=10, out_features=10, bias=True)
+    (in_layers): ModuleList(
+      (0): Linear(in_features=8724, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=200, bias=True)
+    )
+    (out_layers): ModuleList(
+      (0): Linear(in_features=200, out_features=600, bias=True)
+      (1): Linear(in_features=600, out_features=8714, bias=True)
+    )
+    (drop): Dropout(p=0.5, inplace=False)
+  )
+)
+Prepare dev:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare dev:   8%|▊         | 1110/14681 [00:00<00:01, 11095.49it/s]Prepare dev:  15%|█▌        | 2220/14681 [00:00<00:01, 9746.99it/s] Prepare dev:  22%|██▏       | 3206/14681 [00:00<00:01, 9747.65it/s]Prepare dev:  29%|██▊       | 4187/14681 [00:00<00:01, 9602.72it/s]Prepare dev:  35%|███▌      | 5171/14681 [00:00<00:00, 9682.52it/s]Prepare dev:  42%|████▏     | 6142/14681 [00:00<00:00, 9307.30it/s]Prepare dev:  48%|████▊     | 7113/14681 [00:00<00:00, 9432.42it/s]Prepare dev:  56%|█████▌    | 8246/14681 [00:00<00:00, 10015.73it/s]Prepare dev:  63%|██████▎   | 9252/14681 [00:00<00:00, 9736.03it/s] Prepare dev:  70%|██████▉   | 10259/14681 [00:01<00:00, 9834.57it/s]Prepare dev:  77%|███████▋  | 11246/14681 [00:01<00:00, 9716.29it/s]Prepare dev:  83%|████████▎ | 12220/14681 [00:01<00:00, 9557.56it/s]Prepare dev:  90%|████████▉ | 13178/14681 [00:01<00:00, 9524.95it/s]Prepare dev:  96%|█████████▋| 14132/14681 [00:01<00:00, 9321.57it/s]                                                                    Prepare test:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare test:   6%|▌         | 861/14681 [00:00<00:01, 8608.12it/s]Prepare test:  12%|█▏        | 1742/14681 [00:00<00:01, 8724.47it/s]Prepare test:  18%|█▊        | 2615/14681 [00:00<00:01, 8593.38it/s]Prepare test:  25%|██▍       | 3601/14681 [00:00<00:01, 9086.15it/s]Prepare test:  32%|███▏      | 4663/14681 [00:00<00:01, 9630.58it/s]Prepare test:  39%|███▉      | 5760/14681 [00:00<00:00, 10082.43it/s]Prepare test:  46%|████▌     | 6769/14681 [00:00<00:00, 9789.38it/s] Prepare test:  53%|█████▎    | 7750/14681 [00:00<00:00, 9321.10it/s]Prepare test:  59%|█████▉    | 8688/14681 [00:00<00:00, 8301.06it/s]Prepare test:  66%|██████▌   | 9679/14681 [00:01<00:00, 8741.51it/s]Prepare test:  72%|███████▏  | 10628/14681 [00:01<00:00, 8951.16it/s]Prepare test:  79%|███████▊  | 11539/14681 [00:01<00:00, 8706.24it/s]Prepare test:  85%|████████▍ | 12460/14681 [00:01<00:00, 8847.71it/s]Prepare test:  91%|█████████ | 13354/14681 [00:01<00:00, 8848.88it/s]Prepare test:  97%|█████████▋| 14246/14681 [00:01<00:00, 8841.46it/s]                                                                     Test Before Training: (NDCG@10:0.0010,RECALL@10:0.0018,NDCG@20:0.0013,RECALL@20:0.0030)
+Load model from ../results/checkpoints/diffrec_grocery_t5.pt
+
+Dev  After Training: (NDCG@10:0.0300,RECALL@10:0.0543,NDCG@20:0.0369,RECALL@20:0.0815)
+
+Test After Training: (NDCG@10:0.0196,RECALL@10:0.0354,NDCG@20:0.0240,RECALL@20:0.0529)
+Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\diffrec_grocery_t5.npz; mean RECALL@20=0.05285743 NDCG@20=0.02397639
+
+--------------------------------------------- END: 2026-12-27 21:20:17 ---------------------------------------------

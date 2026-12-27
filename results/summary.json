@@ -546,5 +546,116 @@
     "duration_seconds": 142.0,
     "first_epoch_loss": 0.5185,
     "last_epoch_loss": 0.3793
+  },
+  {
+    "name": "diffrec_ml1m_t2",
+    "suite": "sensitivity",
+    "dataset": "MovieLens_1M",
+    "model": "DiffRec",
+    "dev": {
+      "NDCG@10": 0.0491,
+      "RECALL@10": 0.0987,
+      "NDCG@20": 0.0666,
+      "RECALL@20": 0.169
+    },
+    "test": {
+      "NDCG@10": 0.045,
+      "RECALL@10": 0.0907,
+      "NDCG@20": 0.0608,
+      "RECALL@20": 0.1541
+    },
+    "best_epoch": 24,
+    "epochs_recorded": 38,
+    "duration_seconds": 313.0,
+    "first_epoch_loss": 1769.488107,
+    "last_epoch_loss": 867.510514
+  },
+  {
+    "name": "diffrec_ml1m_t10",
+    "suite": "sensitivity",
+    "dataset": "MovieLens_1M",
+    "model": "DiffRec",
+    "dev": {
+      "NDCG@10": 0.0504,
+      "RECALL@10": 0.0992,
+      "NDCG@20": 0.0672,
+      "RECALL@20": 0.1666
+    },
+    "test": {
+      "NDCG@10": 0.0434,
+      "RECALL@10": 0.0876,
+      "NDCG@20": 0.0582,
+      "RECALL@20": 0.1469
+    },
+    "best_epoch": 26,
+    "epochs_recorded": 40,
+    "duration_seconds": 398.0,
+    "first_epoch_loss": 350.536245,
+    "last_epoch_loss": 171.744791
+  },
+  {
+    "name": "diffrec_ml1m_t5_sampling1",
+    "suite": "sensitivity",
+    "dataset": "MovieLens_1M",
+    "model": "DiffRec",
+    "dev": {
+      "NDCG@10": 0.0476,
+      "RECALL@10": 0.097,
+      "NDCG@20": 0.0652,
+      "RECALL@20": 0.1672
+    },
+    "test": {
+      "NDCG@10": 0.0443,
+      "RECALL@10": 0.0904,
+      "NDCG@20": 0.0602,
+      "RECALL@20": 0.154
+    },
+    "best_epoch": null,
+    "epochs_recorded": 0,
+    "duration_seconds": 10.0
+  },
+  {
+    "name": "diffrec_ml1m_t5_sampling2",
+    "suite": "sensitivity",
+    "dataset": "MovieLens_1M",
+    "model": "DiffRec",
+    "dev": {
+      "NDCG@10": 0.0477,
+      "RECALL@10": 0.097,
+      "NDCG@20": 0.0652,
+      "RECALL@20": 0.1667
+    },
+    "test": {
+      "NDCG@10": 0.0443,
+      "RECALL@10": 0.0902,
+      "NDCG@20": 0.0601,
+      "RECALL@20": 0.1538
+    },
+    "best_epoch": null,
+    "epochs_recorded": 0,
+    "duration_seconds": 10.0
+  },
+  {
+    "name": "lightgcn_ml1m_ext100",
+    "suite": "sensitivity",
+    "dataset": "MovieLens_1M",
+    "model": "LightGCN",
+    "dev": {
+      "NDCG@10": 0.0439,
+      "RECALL@10": 0.0891,
+      "NDCG@20": 0.0614,
+      "RECALL@20": 0.1591
+    },
+    "test": {
+      "NDCG@10": 0.0422,
+      "RECALL@10": 0.0843,
+      "NDCG@20": 0.0587,
+      "RECALL@20": 0.1507
+    },
+    "best_epoch": 47,
+    "epochs_recorded": 76,
+    "duration_seconds": 4725.0,
+    "first_epoch_loss": 0.1021,
+    "last_epoch_loss": 0.085
   }
 ]

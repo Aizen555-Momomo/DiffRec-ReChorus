@@ -1,0 +1,438 @@
+{
+  "design": {
+    "unit": "test user (paired across models for the same dataset and seed)",
+    "recall_metric": "binary hit@20 (one held-out target per user)",
+    "ndcg_metric": "NDCG@20 continuous per user",
+    "recall_test": "exact two-sided McNemar",
+    "ndcg_test": "two-sided Wilcoxon signed-rank",
+    "primary_seed": 42,
+    "replication_seeds": [
+      43,
+      44
+    ],
+    "multiplicity": "Holm adjustment across the six pre-specified primary-seed tests; replication seeds are descriptive",
+    "seed_inference": "Three seeds are not treated as 30,000 independent observations; seed-level mean and sd remain the training-variability summary."
+  },
+  "comparisons": {
+    "ml1m": {
+      "bprmf": {
+        "model": "bprmf",
+        "seeds": {
+          "42": {
+            "diffrec_run": "diffrec_ml1m_t5",
+            "baseline_run": "bprmf_ml1m",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 6040,
+              "diffrec_hits": 928,
+              "baseline_hits": 871,
+              "diffrec_only_hits": 349,
+              "baseline_only_hits": 292,
+              "both_hit": 579,
+              "neither_hit": 4820,
+              "mean_difference": 0.009437086092715232,
+              "mean_difference_pp": 0.9437086092715232,
+              "ci95_pp": [
+                0.12225910575028656,
+                1.7651581127927598
+              ],
+              "p_two_sided": 0.026898405185070386,
+              "p_holm_six_primary": 0.08069521555521116
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 6040,
+              "nonzero_differences": 1137,
+              "positive_users": 607,
+              "negative_users": 530,
+              "tied_users": 4903,
+              "mean_difference": 0.004603439043985297,
+              "mean_difference_pp": 0.46034390439852974,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                0.1321193554733353,
+                0.7885684533237242
+              ],
+              "wilcoxon_statistic": 293546.5,
+              "rank_biserial": 0.09252604130439152,
+              "p_two_sided": 0.006876881286516613,
+              "p_holm_six_primary": 0.029518418112142782
+            }
+          },
+          "43": {
+            "diffrec_run": "diffrec_ml1m_t5_seed43",
+            "baseline_run": "bprmf_ml1m_seed43",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 6040,
+              "diffrec_hits": 939,
+              "baseline_hits": 822,
+              "diffrec_only_hits": 401,
+              "baseline_only_hits": 284,
+              "both_hit": 538,
+              "neither_hit": 4817,
+              "mean_difference": 0.019370860927152317,
+              "mean_difference_pp": 1.9370860927152318,
+              "ci95_pp": [
+                1.088961219709372,
+                2.785210965721091
+              ],
+              "p_two_sided": 8.900633693358585e-06
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 6040,
+              "nonzero_differences": 1154,
+              "positive_users": 637,
+              "negative_users": 517,
+              "tied_users": 4886,
+              "mean_difference": 0.006848802686428392,
+              "mean_difference_pp": 0.6848802686428391,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                0.3587139673748949,
+                1.0110465699107836
+              ],
+              "wilcoxon_statistic": 285103.0,
+              "rank_biserial": 0.14439367680268894,
+              "p_two_sided": 2.1445308328605105e-05
+            }
+          },
+          "44": {
+            "diffrec_run": "diffrec_ml1m_t5_seed44",
+            "baseline_run": "bprmf_ml1m_seed44",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 6040,
+              "diffrec_hits": 899,
+              "baseline_hits": 827,
+              "diffrec_only_hits": 340,
+              "baseline_only_hits": 268,
+              "both_hit": 559,
+              "neither_hit": 4873,
+              "mean_difference": 0.011920529801324504,
+              "mean_difference_pp": 1.1920529801324504,
+              "ci95_pp": [
+                0.3922570356213064,
+                1.9918489246435946
+              ],
+              "p_two_sided": 0.003947565662653064
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 6040,
+              "nonzero_differences": 1092,
+              "positive_users": 601,
+              "negative_users": 491,
+              "tied_users": 4948,
+              "mean_difference": 0.0072553075553960355,
+              "mean_difference_pp": 0.7255307555396036,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                0.40687635207663175,
+                1.0441851590025752
+              ],
+              "wilcoxon_statistic": 253679.0,
+              "rank_biserial": 0.1498379631956942,
+              "p_two_sided": 1.791554772684987e-05
+            }
+          }
+        }
+      }
+    },
+    "grocery": {
+      "bprmf": {
+        "model": "bprmf",
+        "seeds": {
+          "42": {
+            "diffrec_run": "diffrec_grocery_t5",
+            "baseline_run": "bprmf_grocery",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 776,
+              "baseline_hits": 882,
+              "diffrec_only_hits": 357,
+              "baseline_only_hits": 463,
+              "both_hit": 419,
+              "neither_hit": 13442,
+              "mean_difference": -0.007220216606498195,
+              "mean_difference_pp": -0.7220216606498195,
+              "ci95_pp": [
+                -1.10418340545965,
+                -0.33985991583998904
+              ],
+              "p_two_sided": 0.00024120264453514112,
+              "p_holm_six_primary": 0.0014472158672108467
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1180,
+              "positive_users": 558,
+              "negative_users": 622,
+              "tied_users": 13501,
+              "mean_difference": -0.0018427044896190817,
+              "mean_difference_pp": -0.18427044896190817,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.36316944027845943,
+                -0.005371457645356897
+              ],
+              "wilcoxon_statistic": 326274.5,
+              "rank_biserial": -0.0634925874366739,
+              "p_two_sided": 0.058825844620550884,
+              "p_holm_six_primary": 0.11765168924110177
+            }
+          },
+          "43": {
+            "diffrec_run": "diffrec_grocery_t5_seed43",
+            "baseline_run": "bprmf_grocery_seed43",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 800,
+              "baseline_hits": 879,
+              "diffrec_only_hits": 395,
+              "baseline_only_hits": 474,
+              "both_hit": 405,
+              "neither_hit": 13407,
+              "mean_difference": -0.005381104829371296,
+              "mean_difference_pp": -0.5381104829371296,
+              "ci95_pp": [
+                -0.9316122514501441,
+                -0.14460871442411508
+              ],
+              "p_two_sided": 0.008109038187586202
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1213,
+              "positive_users": 584,
+              "negative_users": 629,
+              "tied_users": 13468,
+              "mean_difference": -0.0013230453120306918,
+              "mean_difference_pp": -0.13230453120306918,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.31748720911944084,
+                0.05287814671330251
+              ],
+              "wilcoxon_statistic": 348993.5,
+              "rank_biserial": -0.0520229094203243,
+              "p_two_sided": 0.11649541337636818
+            }
+          },
+          "44": {
+            "diffrec_run": "diffrec_grocery_t5_seed44",
+            "baseline_run": "bprmf_grocery_seed44",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 763,
+              "baseline_hits": 861,
+              "diffrec_only_hits": 357,
+              "baseline_only_hits": 455,
+              "both_hit": 406,
+              "neither_hit": 13463,
+              "mean_difference": -0.006675294598460595,
+              "mean_difference_pp": -0.6675294598460595,
+              "ci95_pp": [
+                -1.047846736637968,
+                -0.287212183054151
+              ],
+              "p_two_sided": 0.0006550077644464163
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1167,
+              "positive_users": 562,
+              "negative_users": 605,
+              "tied_users": 13514,
+              "mean_difference": -0.002265447124815484,
+              "mean_difference_pp": -0.22654471248154842,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.412080610788587,
+                -0.041008814174509904
+              ],
+              "wilcoxon_statistic": 320914.0,
+              "rank_biserial": -0.058251458487398905,
+              "p_two_sided": 0.08472038052250486
+            }
+          }
+        }
+      },
+      "lightgcn": {
+        "model": "lightgcn",
+        "seeds": {
+          "42": {
+            "diffrec_run": "diffrec_grocery_t5",
+            "baseline_run": "lightgcn_grocery",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 776,
+              "baseline_hits": 860,
+              "diffrec_only_hits": 413,
+              "baseline_only_hits": 497,
+              "both_hit": 363,
+              "neither_hit": 13408,
+              "mean_difference": -0.005721681084394796,
+              "mean_difference_pp": -0.5721681084394796,
+              "ci95_pp": [
+                -0.9748378827501604,
+                -0.1694983341287989
+              ],
+              "p_two_sided": 0.0059036836224285565,
+              "p_holm_six_primary": 0.029518418112142782
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1242,
+              "positive_users": 618,
+              "negative_users": 624,
+              "tied_users": 13439,
+              "mean_difference": 0.00114891880231384,
+              "mean_difference_pp": 0.114891880231384,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.07702680999396799,
+                0.306810570456736
+              ],
+              "wilcoxon_statistic": 379170.5,
+              "rank_biserial": 0.017569565087841348,
+              "p_two_sided": 0.5916672936414749,
+              "p_holm_six_primary": 0.5916672936414749
+            }
+          },
+          "43": {
+            "diffrec_run": "diffrec_grocery_t5_seed43",
+            "baseline_run": "lightgcn_grocery_seed43",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 800,
+              "baseline_hits": 896,
+              "diffrec_only_hits": 428,
+              "baseline_only_hits": 524,
+              "both_hit": 372,
+              "neither_hit": 13357,
+              "mean_difference": -0.006539064096451196,
+              "mean_difference_pp": -0.6539064096451196,
+              "ci95_pp": [
+                -1.0657367062230887,
+                -0.24207611306715054
+              ],
+              "p_two_sided": 0.002061256494595707
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1300,
+              "positive_users": 646,
+              "negative_users": 654,
+              "tied_users": 13381,
+              "mean_difference": 0.0005376421894090766,
+              "mean_difference_pp": 0.05376421894090766,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.1394658142193089,
+                0.24699425210112422
+              ],
+              "wilcoxon_statistic": 420745.0,
+              "rank_biserial": 0.004919292851652575,
+              "p_two_sided": 0.8778805812475512
+            }
+          },
+          "44": {
+            "diffrec_run": "diffrec_grocery_t5_seed44",
+            "baseline_run": "lightgcn_grocery_seed44",
+            "RECALL@20": {
+              "method": "exact McNemar (two-sided binomial test on discordant pairs)",
+              "n_users": 14681,
+              "diffrec_hits": 763,
+              "baseline_hits": 871,
+              "diffrec_only_hits": 381,
+              "baseline_only_hits": 489,
+              "both_hit": 382,
+              "neither_hit": 13429,
+              "mean_difference": -0.007356447108507595,
+              "mean_difference_pp": -0.7356447108507594,
+              "ci95_pp": [
+                -1.129289300391241,
+                -0.3420001213102779
+              ],
+              "p_two_sided": 0.0002813550968988336
+            },
+            "NDCG@20": {
+              "method": "two-sided Wilcoxon signed-rank (normal approximation, zero differences dropped)",
+              "n_users": 14681,
+              "nonzero_differences": 1230,
+              "positive_users": 600,
+              "negative_users": 630,
+              "tied_users": 13451,
+              "mean_difference": -0.00043285091975170327,
+              "mean_difference_pp": -0.043285091975170324,
+              "median_difference_pp": 0.0,
+              "ci95_pp": [
+                -0.2333318517557925,
+                0.14676166780545186
+              ],
+              "wilcoxon_statistic": 368618.0,
+              "rank_biserial": -0.026191938605007497,
+              "p_two_sided": 0.426153994792539
+            }
+          }
+        }
+      }
+    }
+  },
+  "primary_tests": [
+    {
+      "dataset": "ml1m",
+      "model": "bprmf",
+      "metric": "RECALL@20",
+      "p_raw": 0.026898405185070386,
+      "p_holm_six_primary": 0.08069521555521116
+    },
+    {
+      "dataset": "ml1m",
+      "model": "bprmf",
+      "metric": "NDCG@20",
+      "p_raw": 0.006876881286516613,
+      "p_holm_six_primary": 0.029518418112142782
+    },
+    {
+      "dataset": "grocery",
+      "model": "bprmf",
+      "metric": "RECALL@20",
+      "p_raw": 0.00024120264453514112,
+      "p_holm_six_primary": 0.0014472158672108467
+    },
+    {
+      "dataset": "grocery",
+      "model": "bprmf",
+      "metric": "NDCG@20",
+      "p_raw": 0.058825844620550884,
+      "p_holm_six_primary": 0.11765168924110177
+    },
+    {
+      "dataset": "grocery",
+      "model": "lightgcn",
+      "metric": "RECALL@20",
+      "p_raw": 0.0059036836224285565,
+      "p_holm_six_primary": 0.029518418112142782
+    },
+    {
+      "dataset": "grocery",
+      "model": "lightgcn",
+      "metric": "NDCG@20",
+      "p_raw": 0.5916672936414749,
+      "p_holm_six_primary": 0.5916672936414749
+    }
+  ]
+}

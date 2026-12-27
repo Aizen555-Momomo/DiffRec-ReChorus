@@ -1,0 +1,52 @@
+Namespace(model_name='LightGCN', model_mode='')
+--------------------------------------------- BEGIN: 2026-12-27 21:24:26 ---------------------------------------------
+
+===========================================
+ Arguments          | Values               
+===========================================
+ batch_size         | 1024                
+ data_appendix      |                     
+ dataset            | Grocery_and_Gourm...
+ dropout            | 0                   
+ early_stop         | 10                  
+ emb_size           | 64                  
+ epoch              | 60                  
+ eval_batch_size    | 512                 
+ gpu                | 0                   
+ l2                 | 1e-05               
+ lr                 | 0.005               
+ main_metric        | RECALL@20           
+ n_layers           | 3                   
+ num_neg            | 1                   
+ num_workers        | 0                   
+ optimizer          | Adam                
+ per_user_output    | ../results/per_us...
+ random_seed        | 43                  
+ save_final_results | 0                   
+ test_all           | 1                   
+ topk               | 10,20               
+===========================================
+Device: cuda
+Load corpus from ../data/Grocery_and_Gourmet_Food\BaseReader.pkl
+D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\src\models\general\LightGCN.py:136: UserWarning: Creating a tensor from a list of numpy.ndarrays is extremely slow. Please consider converting the list to a single numpy.ndarray with numpy.array() before converting to a tensor. (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_new.cpp:256.)
+  i = torch.LongTensor([coo.row, coo.col])
+D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\src\models\general\LightGCN.py:138: UserWarning: torch.sparse.SparseTensor(indices, values, shape, *, device=) is deprecated.  Please use torch.sparse_coo_tensor(indices, values, shape, dtype=, device=). (Triggered internally at C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_new.cpp:656.)
+  return torch.sparse.FloatTensor(i, v, coo.shape)
+#params: 1497344
+LightGCN(
+  (encoder): LGCNEncoder(
+    (embedding_dict): ParameterDict(
+        (item_emb): Parameter containing: [torch.cuda.FloatTensor of size 8714x64 (cuda:0)]
+        (user_emb): Parameter containing: [torch.cuda.FloatTensor of size 14682x64 (cuda:0)]
+    )
+  )
+)
+Prepare dev:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare dev:   7%|▋         | 1000/14681 [00:00<00:01, 9990.58it/s]Prepare dev:  14%|█▎        | 2000/14681 [00:00<00:01, 9857.32it/s]Prepare dev:  21%|██        | 3078/14681 [00:00<00:01, 10272.06it/s]Prepare dev:  28%|██▊       | 4106/14681 [00:00<00:01, 10250.87it/s]Prepare dev:  35%|███▌      | 5148/14681 [00:00<00:00, 10309.30it/s]Prepare dev:  42%|████▏     | 6180/14681 [00:00<00:00, 10215.79it/s]Prepare dev:  49%|████▉     | 7251/14681 [00:00<00:00, 10374.65it/s]Prepare dev:  56%|█████▋    | 8289/14681 [00:00<00:00, 10204.39it/s]Prepare dev:  63%|██████▎   | 9311/14681 [00:00<00:00, 9861.59it/s] Prepare dev:  70%|███████   | 10300/14681 [00:01<00:00, 9566.37it/s]Prepare dev:  77%|███████▋  | 11336/14681 [00:01<00:00, 9797.54it/s]Prepare dev:  85%|████████▍ | 12421/14681 [00:01<00:00, 10105.95it/s]Prepare dev:  92%|█████████▏| 13453/14681 [00:01<00:00, 10165.44it/s]Prepare dev:  99%|█████████▊| 14472/14681 [00:01<00:00, 10132.03it/s]                                                                     Prepare test:   0%|          | 0/14681 [00:00<?, ?it/s]Prepare test:   7%|▋         | 986/14681 [00:00<00:01, 9856.18it/s]Prepare test:  14%|█▎        | 1998/14681 [00:00<00:01, 10008.72it/s]Prepare test:  21%|██        | 3033/14681 [00:00<00:01, 10162.27it/s]Prepare test:  28%|██▊       | 4050/14681 [00:00<00:01, 9586.36it/s] Prepare test:  34%|███▍      | 5014/14681 [00:00<00:01, 9388.78it/s]Prepare test:  41%|████      | 5986/14681 [00:00<00:00, 9491.91it/s]Prepare test:  47%|████▋     | 6949/14681 [00:00<00:00, 9534.75it/s]Prepare test:  54%|█████▍    | 7943/14681 [00:00<00:00, 9659.53it/s]Prepare test:  61%|██████    | 8932/14681 [00:00<00:00, 9727.92it/s]Prepare test:  68%|██████▊   | 9949/14681 [00:01<00:00, 9861.03it/s]Prepare test:  74%|███████▍  | 10936/14681 [00:01<00:00, 9211.47it/s]Prepare test:  81%|████████  | 11908/14681 [00:01<00:00, 9358.04it/s]Prepare test:  88%|████████▊ | 12884/14681 [00:01<00:00, 9473.90it/s]Prepare test:  94%|█████████▍| 13842/14681 [00:01<00:00, 9502.26it/s]                                                                     Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  24%|█████████████▎                                         | 7/29 [00:01<00:03,  6.42it/s]Predict:  52%|███████████████████████████▉                          | 15/29 [00:02<00:01,  7.29it/s]Predict:  79%|██████████████████████████████████████████▊           | 23/29 [00:03<00:00,  6.72it/s]                                                                                                    Test Before Training: (NDCG@10:0.0006,RECALL@10:0.0011,NDCG@20:0.0008,RECALL@20:0.0020)
+Load model from ../results/checkpoints/lightgcn_grocery_seed43.pt
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  28%|███████████████▏                                       | 8/29 [00:01<00:02,  7.16it/s]Predict:  55%|█████████████████████████████▊                        | 16/29 [00:02<00:01,  7.62it/s]Predict:  86%|██████████████████████████████████████████████▌       | 25/29 [00:03<00:00,  7.84it/s]                                                                                                    
+Dev  After Training: (NDCG@10:0.0218,RECALL@10:0.0443,NDCG@20:0.0295,RECALL@20:0.0749)
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  28%|███████████████▏                                       | 8/29 [00:01<00:02,  7.93it/s]Predict:  59%|███████████████████████████████▋                      | 17/29 [00:02<00:01,  8.07it/s]Predict:  90%|████████████████████████████████████████████████▍     | 26/29 [00:03<00:00,  8.06it/s]                                                                                                    
+Test After Training: (NDCG@10:0.0176,RECALL@10:0.0369,NDCG@20:0.0236,RECALL@20:0.0610)
+Predict:   0%|                                                               | 0/29 [00:00<?, ?it/s]Predict:  28%|███████████████▏                                       | 8/29 [00:01<00:02,  7.71it/s]Predict:  55%|█████████████████████████████▊                        | 16/29 [00:02<00:01,  7.74it/s]Predict:  86%|██████████████████████████████████████████████▌       | 25/29 [00:03<00:00,  7.98it/s]                                                                                                    Per-user test outcomes saved to D:\study\3shang\机器学习理论大作业\work\DiffRec-ReChorus\results\per_user\lightgcn_grocery_seed43.npz; mean RECALL@20=0.06103126 NDCG@20=0.02364316
+
+--------------------------------------------- END: 2026-12-27 21:25:05 ---------------------------------------------

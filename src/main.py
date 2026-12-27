@@ -6,6 +6,7 @@ import pickle
 import logging
 import argparse
 import pandas as pd
+import numpy as np
 import torch
 
 from helpers import *
@@ -19,6 +20,8 @@ from utils import utils
 
 
 def parse_global_args(parser):
+	parser.add_argument('--per_user_output', type=str, default='',
+						help='Optional .npz path for per-user test hit/NDCG at K=20.')
 	parser.add_argument('--gpu', type=str, default='0',
 						help='Set CUDA_VISIBLE_DEVICES, default for CPU only')
 	parser.add_argument('--verbose', type=int, default=logging.INFO,
@@ -88,6 +91,28 @@ def main():
 	logging.info(os.linesep + 'Dev  After Training: ' + eval_res)
 	eval_res = runner.print_res(data_dict['test'])
 	logging.info(os.linesep + 'Test After Training: ' + eval_res)
+	if args.per_user_output:
+		# Post-hoc statistical analysis needs the paired user-level outcomes.
+		# Recompute them with the same tie rule as BaseRunner.evaluate_method:
+		# a target tied with k candidates has rank k+1 and counts as a hit when
+		# k+1 <= K.  Recall@20 is therefore a binary hit indicator (one target
+		# per test row in these two leave-one-out style splits).
+		predictions = runner.predict(data_dict['test'])
+		target = predictions[:, 0].reshape(-1, 1)
+		ranks = (predictions >= target).sum(axis=1).astype(np.int32)
+		hit20 = (ranks <= 20).astype(np.uint8)
+		ndcg20 = (hit20.astype(np.float64) / np.log2(ranks + 1.0)).astype(np.float32)
+		user_ids = np.asarray(data_dict['test'].data['user_id'], dtype=np.int64)
+		out_path = os.path.abspath(args.per_user_output)
+		out_dir = os.path.dirname(out_path)
+		if out_dir:
+			os.makedirs(out_dir, exist_ok=True)
+		np.savez_compressed(out_path, user_ids=user_ids, ranks20=ranks, hit20=hit20, ndcg20=ndcg20)
+		check = runner.evaluate_method(predictions, [20], ['RECALL', 'NDCG'])
+		logging.info('Per-user test outcomes saved to %s; mean RECALL@20=%.8f NDCG@20=%.8f',
+					 out_path, float(hit20.mean()), float(ndcg20.mean()))
+		assert abs(float(hit20.mean()) - check['RECALL@20']) < 1e-12
+		assert abs(float(ndcg20.mean()) - check['NDCG@20']) < 1e-5
 	if args.save_final_results==1: # save the prediction results
 		save_rec_results(data_dict['dev'], runner, 100)
 		save_rec_results(data_dict['test'], runner, 100)

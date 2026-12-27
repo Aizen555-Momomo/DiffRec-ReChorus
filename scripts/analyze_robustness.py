@@ -1,23 +1,18 @@
 # -*- coding: UTF-8 -*-
-"""Aggregate seed repeatability, baseline repeats, and one-factor DiffRec ablations.
+"""Aggregate seed repeatability, baseline repeats, ablations, and sensitivity.
 
 Reads results/summary.json and writes results/robustness.json.  Mean and
 sample standard deviation are computed over the *test* scores of seeds
 42/43/44; differences are reported as percentage points (pp), i.e. 100 times
-the change in the stored 0-1 metric.  Complete three-seed baseline groups
-also include nominal two-sided paired t-tests against DiffRec at the same
-seeds.  With n=3 these tests are exploratory and have very low power.
+the change in the stored 0-1 metric.  Three-seed p-values are deliberately not
+reported: three independent training seeds cannot support a meaningful
+significance test.  Paired user-level tests live in
+``analyze_user_significance.py`` and ``user_significance.json``.
 """
 
 import json
-import math
 import statistics
 from pathlib import Path
-
-try:
-    from scipy.stats import ttest_rel
-except ImportError:  # aggregator still works if only standard library is present
-    ttest_rel = None
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,32 +24,6 @@ def mean_std(values):
     return {"mean": statistics.mean(values), "std": statistics.stdev(values), "values": values}
 
 
-def paired_test(diff_values, base_values):
-    """Return a nominal paired-t result, including the three differences."""
-    differences = [a - b for a, b in zip(diff_values, base_values)]
-    mean = statistics.mean(differences)
-    sd = statistics.stdev(differences)
-    result = {
-        "n": len(differences),
-        "differences": differences,
-        "mean_difference": mean,
-        "mean_difference_pp": 100.0 * mean,
-        "sd_difference_pp": 100.0 * sd,
-    }
-    if ttest_rel is None:
-        result.update({"method": "paired t-test unavailable (SciPy missing)", "t": None, "p_two_sided": None})
-    elif sd == 0.0:
-        result.update({
-            "method": "two-sided paired t-test",
-            "t": None if mean == 0.0 else math.copysign(math.inf, mean),
-            "p_two_sided": 1.0 if mean == 0.0 else 0.0,
-        })
-    else:
-        test = ttest_rel(diff_values, base_values)
-        result.update({"method": "two-sided paired t-test", "t": float(test.statistic), "p_two_sided": float(test.pvalue)})
-    return result
-
-
 def main():
     rows = json.loads((RESULTS / "summary.json").read_text(encoding="utf-8"))
     by_name = {row["name"]: row for row in rows}
@@ -62,8 +31,9 @@ def main():
         "seeds": {},
         "baselines": {},
         "ablations": {},
+        "sensitivity": {},
         "units": "metrics stored in [0,1]; deltas in percentage points",
-        "paired_test_note": "Nominal two-sided paired t-tests, n=3 seeds, df=2, not multiplicity-adjusted; exploratory only.",
+        "seed_inference_note": "Three-seed mean and sample sd describe training variability; no test with n=3 seeds is used.",
     }
 
     for dataset in ("ml1m", "grocery"):
@@ -108,10 +78,10 @@ def main():
                 }
                 group["duration_seconds"] = [by_name[name]["duration_seconds"] for name in present]
                 if all(name in by_name for name in diff_names):
-                    group["paired_vs_diffrec"] = {
-                        metric: paired_test(
-                            [by_name[name]["test"][metric] for name in diff_names],
-                            [by_name[name]["test"][metric] for name in present],
+                    group["mean_difference_pp_vs_diffrec"] = {
+                        metric: 100.0 * (
+                            statistics.mean(by_name[n]["test"][metric] for n in diff_names)
+                            - statistics.mean(by_name[n]["test"][metric] for n in present)
                         )
                         for metric in METRICS
                     }
@@ -156,6 +126,58 @@ def main():
             items.append(item)
         out["ablations"][dataset] = {"main": main_name, "variants": items}
 
+    # T and T-prime are small inference/training-budget checks on MovieLens-1M,
+    # seed 42.  T-prime=0/T=5 is the primary run itself.
+    sens_base_name = "diffrec_ml1m_t5"
+    if sens_base_name in by_name:
+        sens_base = by_name[sens_base_name]
+        sens_items = []
+        spec = [
+            ("T", 2, "diffrec_ml1m_t2"),
+            ("T", 5, sens_base_name),
+            ("T", 10, "diffrec_ml1m_t10"),
+            ("T_prime", 0, sens_base_name),
+            ("T_prime", 1, "diffrec_ml1m_t5_sampling1"),
+            ("T_prime", 2, "diffrec_ml1m_t5_sampling2"),
+        ]
+        for factor, value, name in spec:
+            if name not in by_name:
+                continue
+            rec = by_name[name]
+            sens_items.append({
+                "factor": factor, "value": value, "run": name,
+                "train": bool(name in ("diffrec_ml1m_t2", "diffrec_ml1m_t10")),
+                "best_epoch": rec["best_epoch"],
+                "dev": rec["dev"], "test": rec["test"],
+                "duration_seconds": rec["duration_seconds"],
+                "delta_pp_vs_main": {
+                    metric: 100.0 * (rec["test"][metric] - sens_base["test"][metric])
+                    for metric in METRICS
+                },
+            })
+        out["sensitivity"] = {"dataset": "ml1m", "main": sens_base_name, "items": sens_items}
+
+    # Separate convergence-budget check: warm-start the epoch-200 tuned
+    # LightGCN checkpoint for 100 more epochs.  It is not a fourth seed and is
+    # never pooled with the primary seed-42 comparison.
+    ext_name = "lightgcn_ml1m_ext100"
+    if ext_name in by_name and "lightgcn_ml1m" in by_name:
+        ext = by_name[ext_name]
+        original = by_name["lightgcn_ml1m"]
+        out["lightgcn_extension"] = {
+            "dataset": "ml1m", "seed": 42,
+            "original_run": "lightgcn_ml1m", "extension_run": ext_name,
+            "protocol": "warm-start from the epoch-200 best checkpoint; optimizer rebuilt; 100 additional epochs",
+            "original": {"dev": original["dev"], "test": original["test"],
+                         "best_epoch": original["best_epoch"], "duration_seconds": original["duration_seconds"]},
+            "extension": {"dev": ext["dev"], "test": ext["test"],
+                          "best_epoch": ext["best_epoch"], "duration_seconds": ext["duration_seconds"]},
+            "delta_pp_vs_original": {
+                metric: 100.0 * (ext["test"][metric] - original["test"][metric])
+                for metric in METRICS
+            },
+        }
+
     (RESULTS / "robustness.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
@@ -192,11 +214,11 @@ def main():
                 f"N@20={100*n['mean']:.2f}%±{100*n['std']:.2f}pp"
             )
             for metric in ("RECALL@20", "NDCG@20"):
-                pt = group["paired_vs_diffrec"][metric]
-                print(
-                    f"    {metric} Diff-minus-base={pt['mean_difference_pp']:+.2f}pp "
-                    f"t={pt['t']} p={pt['p_two_sided']}"
-                )
+                delta = group["mean_difference_pp_vs_diffrec"][metric]
+                print(f"    {metric} Diff-minus-base={delta:+.2f}pp")
+    for item in out.get("sensitivity", {}).get("items", []):
+        print("sensitivity", item["factor"], item["value"], "run", item["run"],
+              "test R@20", item["test"]["RECALL@20"], "N@20", item["test"]["NDCG@20"])
 
 
 if __name__ == "__main__":
