@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Build the course submission archive: source, report and evidence only.
 
-The archive follows the required name format with group id 18. Large
+The archive follows the required name format with group id 20. Large
 regenerable outputs and the course datasets are excluded; datasets are restored
 separately from the course-provided ReChorus archive when reproducing.
 """
@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 PROJECT = Path(__file__).resolve().parents[1]
-OUT = PROJECT.parents[1] / "理论课期末作业-18-梁嘉俊-24334077-杨皓程-24334147.zip"
+OUT = PROJECT.parents[1] / "理论课期末作业-20-梁嘉俊-24334077-杨皓程-24334147.zip"
 TOP = PROJECT.name
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "work_test"}

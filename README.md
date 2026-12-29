@@ -83,7 +83,7 @@ python report\build_report.py
 ```
 
 如需重建提交压缩包，运行 `python scripts\package_submission.py`。脚本会在作业根目录生成
-`理论课期末作业-18-梁嘉俊-24334077-杨皓程-24334147.zip`，并检查必须项、损坏成员、
+`理论课期末作业-20-梁嘉俊-24334077-杨皓程-24334147.zip`，并检查必须项、损坏成员、
 禁止入包的大文件与数据集目录；它还会生成 SHA-256 校验值。本复现的公开仓库为
 <https://github.com/Aizen555-Momomo/DiffRec-ReChorus>，报告封面已写入并超链接到该地址。
 
