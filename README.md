@@ -72,10 +72,13 @@ python -m venv .venv
 `results/logs/`，标准输出/错误在 `results/console/`。日志在重跑时追加，汇总器只解析最后一
 个 `BEGIN` 段，防止早期调试结果混入；清理后用 `--only` 重跑也会重新汇总已有日志。
 
-报告生成依赖 `python-docx`，读取 `summary.json` 与 `robustness.json` 后写入 DOCX；PDF 由
-Word/LibreOffice 从 DOCX 导出。在解压后的仓库根目录运行：
+报告生成依赖 `python-docx` 与 `Pillow`，读取 `summary.json`、`robustness.json` 与
+`user_significance.json` 后写入 DOCX。9 个编号公式由 `report/render_equations.py` 用
+matplotlib 的 STIX 字体以 360 DPI 渲染成图，构建时按正文宽度居中插入；仓库已包含渲染好的
+PNG，通常无需重跑。PDF 由 Word/LibreOffice 从 DOCX 导出。在解压后的仓库根目录运行：
 
 ```powershell
+python report\render_equations.py   # 仅修改公式或重建公式图时需要 matplotlib
 python report\build_report.py
 ```
 
@@ -198,7 +201,8 @@ DiffRec-ReChorus/
 ├─ src/                  # ReChorus 源码 + DiffRec / GaussianDiffusion / Runner
 ├─ data/                 # 两份数据的 train/dev/test CSV（其他数据目录为上游示例）
 ├─ scripts/              # 实验、汇总、绘图、报告、数值验证脚本
-├─ report/build_report.py# 从正式结果生成 DOCX 的脚本
+├─ report/build_report.py# 从正式结果生成 DOCX 的脚本（含版式与编号公式）
+├─ report/render_equations.py # 渲染 360 DPI STIX 公式图
 ├─ reference/            # 原版 GaussianDiffusion（数值对照）
 ├─ results/              # configs、日志、汇总、曲线、验证与 checkpoint
 ├─ 作业报告_DiffRec复现.docx
