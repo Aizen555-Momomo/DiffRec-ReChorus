@@ -81,8 +81,8 @@ python report\build_report.py
 
 如需重建提交压缩包（自动排除权重、大体积重采样 CSV 与缓存），运行
 `python scripts\package_submission.py`。脚本会在作业根目录生成 ZIP，并检查必须项、损坏成员与
-禁止入包的大文件；它还会生成 SHA-256 校验值。为避免泄露或编造身份信息，报告与压缩包使用
-中性的复现名称，不写公开仓库 URL；若课程另行要求真实仓库地址，应在提交前由小组补充。
+禁止入包的大文件；它还会生成 SHA-256 校验值。本复现的公开仓库为
+<https://github.com/Aizen555-Momomo/DiffRec-ReChorus>，报告封面已写入并超链接到该地址。
 
 ## 3. 数据与评测
 

@@ -16,6 +16,7 @@ from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Cm, Pt, RGBColor
 
 
@@ -65,6 +66,18 @@ def set_cn_font(run, east="宋体", latin="Times New Roman", size=None, bold=Non
         run.bold = bold
     if color is not None:
         run.font.color.rgb = RGBColor(*color)
+
+
+def add_external_link(paragraph, text, url, size=9.5, color=(31, 78, 121)):
+    """Append a clickable external hyperlink while keeping CJK font settings."""
+    run = paragraph.add_run(text)
+    set_cn_font(run, east="楷体", latin="Consolas", size=size, color=color)
+    run.font.underline = True
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    run._r.getparent().remove(run._r)
+    link.append(run._r)
+    paragraph._p.append(link)
 
 
 def add_field(run, instruction, placeholder="1"):
@@ -339,6 +352,14 @@ for _ in range(3):
     doc.add_paragraph()
 p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = p.add_run("2026 年 12 月"); set_cn_font(r, east="楷体", size=12)
+p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+p.paragraph_format.space_before = Pt(10)
+r = p.add_run("GitHub 仓库："); set_cn_font(r, east="楷体", size=10, color=(80, 80, 80))
+add_external_link(
+    p,
+    "https://github.com/Aizen555-Momomo/DiffRec-ReChorus",
+    "https://github.com/Aizen555-Momomo/DiffRec-ReChorus",
+)
 doc.add_page_break()
 
 # ---------------------------------------------------------------- abstract
