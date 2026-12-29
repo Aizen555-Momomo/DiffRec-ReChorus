@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Build a compact, reviewable submission archive (exclude bulk regenerable outputs).
+"""Build the course submission archive: source, report and evidence only.
 
-The course requires a zip named "期末作业-小组编号-成员..." but the group id
-is not present in this workspace.  The neutral descriptive name below is a
-transparent fallback; a user who knows the id can rename the archive without
-changing its contents.  Git hosting credentials/URL are likewise external to
-the workspace, so this script never invents a remote repository address.
+The archive follows the required name format with group id 18. Large
+regenerable outputs and the course datasets are excluded; datasets are restored
+separately from the course-provided ReChorus archive when reproducing.
 """
 from pathlib import Path
 import hashlib
@@ -13,11 +11,16 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 PROJECT = Path(__file__).resolve().parents[1]
-OUT = PROJECT.parents[1] / "期末作业-机器学习理论-DiffRec复现-24334077-梁嘉俊-24334147-杨皓程.zip"
+OUT = PROJECT.parents[1] / "理论课期末作业-18-梁嘉俊-24334077-杨皓程-24334147.zip"
 TOP = PROJECT.name
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "work_test"}
-SKIP_PREFIXES = ("results/checkpoints/", "data/MIND_Large/")
+SKIP_PREFIXES = (
+    "results/checkpoints/",
+    "data/MovieLens_1M/",
+    "data/Grocery_and_Gourmet_Food/",
+    "data/MIND_Large/",
+)
 SKIP_NAMES = {"BaseReader.pkl"}
 
 
@@ -83,11 +86,18 @@ with ZipFile(OUT) as zf:
         "results/console/bprmf_ml1m_seed44.console.txt",
         "RESULTS.md",
         "scripts/make_figures.py",
-        "data/MovieLens_1M/train.csv",
-        "data/Grocery_and_Gourmet_Food/train.csv",
+        "data/README.md",
     ]:
         assert f"{TOP}/{required}" in names, required
-    for forbidden in ("results/checkpoints/", "work_test/", "BaseReader.pkl", "/rec-"):
+    for forbidden in (
+        "results/checkpoints/",
+        "work_test/",
+        "BaseReader.pkl",
+        "/rec-",
+        "data/MovieLens_1M/",
+        "data/Grocery_and_Gourmet_Food/",
+        "data/MIND_Large/",
+    ):
         assert not any(forbidden in n for n in names), forbidden
 
 print(f"Archive: {OUT}")

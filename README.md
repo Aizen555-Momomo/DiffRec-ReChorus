@@ -82,14 +82,15 @@ python report\render_equations.py   # 仅修改公式或重建公式图时需要
 python report\build_report.py
 ```
 
-如需重建提交压缩包（自动排除权重、大体积重采样 CSV 与缓存），运行
-`python scripts\package_submission.py`。脚本会在作业根目录生成 ZIP，并检查必须项、损坏成员与
-禁止入包的大文件；它还会生成 SHA-256 校验值。本复现的公开仓库为
+如需重建提交压缩包，运行 `python scripts\package_submission.py`。脚本会在作业根目录生成
+`理论课期末作业-18-梁嘉俊-24334077-杨皓程-24334147.zip`，并检查必须项、损坏成员、
+禁止入包的大文件与数据集目录；它还会生成 SHA-256 校验值。本复现的公开仓库为
 <https://github.com/Aizen555-Momomo/DiffRec-ReChorus>，报告封面已写入并超链接到该地址。
 
 ## 3. 数据与评测
 
-`data/MovieLens_1M/` 和 `data/Grocery_and_Gourmet_Food/` 来自大作业提供的 ReChorus 数据包：
+`data/MovieLens_1M/` 和 `data/Grocery_and_Gourmet_Food/` 来自大作业提供的 ReChorus 数据包
+（按要求不放入提交 ZIP；复现前请从课程数据包恢复到同名目录）：
 MovieLens-1M 为 6040 用户、3707 物品、988129 条训练交互；Grocery 的统计由 `summary.json`
 自动计算并写入报告。CSV 是数据权威来源；`BaseReader.pkl` 是可由 `KGReader` 重建的缓存，源码
 压缩包未携带它。
@@ -116,11 +117,12 @@ MovieLens-1M 为 6040 用户、3707 物品、988129 条训练交互；Grocery �
 `gaussian_diffusion.py`（仅用于对照，不是本实现的运行依赖），来源为本作业提供的
 DiffRec-main 压缩包，校验值见 `reference/README.md`。
 
-为控制提交包体积，压缩包保留源码、报告、配置、汇总 JSON/CSV、验证结果、逐轮小日志、控制台
-输出与绘图脚本，但不含 `results/checkpoints/`（训练所得权重）、`results/logs/*/rec-*.csv`
-（全量逐用户重采样输出）、`data/**/BaseReader.pkl`（可重建缓存）、上游演示数据 `MIND_Large/`
-和调试目录 `work_test/`、`__pycache__/`。这些均可由上述命令重新生成，不影响源码审阅或从原始
-CSV 重新训练。交付包中仍包含两份实际数据集的 train/dev/test CSV。
+为控制提交包体积并遵守作业要求，压缩包保留源码、报告、配置、汇总 JSON/CSV、验证结果、逐轮
+小日志、控制台输出与绘图脚本，但不含课程数据集 `data/MovieLens_1M/`、
+`data/Grocery_and_Gourmet_Food/` 与 `data/MIND_Large/`（包括 train/dev/test CSV、物品元数据
+和缓存），也不含 `results/checkpoints/`（训练所得权重）、`results/logs/*/rec-*.csv`
+（全量逐用户重采样输出）和调试目录 `work_test/`、`__pycache__/`。训练所得权重及逐用户重采样
+输出可由上述命令重新生成；复现前请从课程提供的 ReChorus 数据包恢复相应数据目录。
 
 ## 4. 主要实测结果
 
